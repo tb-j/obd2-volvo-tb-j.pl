@@ -1,0 +1,8 @@
+.DS_Store
+**/.DS_Store
+build/
+DerivedData/
+*.xcuserstate
+xcuserdata/
+VolvoP3.xcodeproj/project.xcworkspace/xcuserdata/
+VolvoP3.xcodeproj/xcuserdata/
