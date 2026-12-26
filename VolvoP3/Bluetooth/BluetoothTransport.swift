@@ -10,10 +10,10 @@ enum BluetoothError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .bluetoothUnavailable: return "Bluetooth jest niedostępny"
-        case .notConnected: return "Brak połączenia z adapterem"
-        case .writeCharacteristicMissing: return "Brak charakterystyki zapisu BLE"
-        case .timeout: return "Przekroczono czas oczekiwania na odpowiedź"
+        case .bluetoothUnavailable: return L10n.t("Bluetooth jest niedostępny")
+        case .notConnected: return L10n.t("Brak połączenia z adapterem")
+        case .writeCharacteristicMissing: return L10n.t("Brak charakterystyki zapisu BLE")
+        case .timeout: return L10n.t("Przekroczono czas oczekiwania na odpowiedź")
         }
     }
 }
@@ -76,10 +76,10 @@ final class BluetoothTransport: NSObject, ObservableObject {
         discoveredPeripherals.removeAll()
         console.removeAll()
         guard central.state == .poweredOn else {
-            log(.system, "Włącz Bluetooth, aby skanować")
+            log(.system, L10n.t("Włącz Bluetooth, aby skanować"))
             return
         }
-        log(.system, "Skanuję urządzenia BLE (wszystkie, bez filtra usług)...")
+        log(.system, L10n.t("Skanuję urządzenia BLE (wszystkie, bez filtra usług)..."))
         central.scanForPeripherals(
             withServices: nil,
             options: [CBCentralManagerScanOptionAllowDuplicatesKey: false]
@@ -94,7 +94,7 @@ final class BluetoothTransport: NSObject, ObservableObject {
         discoveredPeripherals.removeAll()
         console.removeAll()
         defaults.removeObject(forKey: lastIdentifierKey)
-        log(.system, "Wyczyszczono listę urządzeń, dziennik i zapamiętany adapter")
+        log(.system, L10n.t("Wyczyszczono listę urządzeń, dziennik i zapamiętany adapter"))
     }
 
     func connect(_ target: CBPeripheral) {
@@ -102,7 +102,7 @@ final class BluetoothTransport: NSObject, ObservableObject {
         autoConnectStopTask?.cancel()
         autoConnectStopTask = nil
         guard central.state == .poweredOn else {
-            log(.system, "Nie można połączyć — Bluetooth jest wyłączony")
+            log(.system, L10n.t("Nie można połączyć — Bluetooth jest wyłączony"))
             connectionState = .disconnected
             return
         }
@@ -111,7 +111,8 @@ final class BluetoothTransport: NSObject, ObservableObject {
         autoReconnect = true
         notifySubscriptionRequested = false
         connectionState = .connecting
-        log(.system, "Łączenie z \(target.name ?? "bez nazwy") (\(target.identifier.uuidString))...")
+        let name = target.name ?? L10n.t("bez nazwy")
+        log(.system, L10n.f("Łączenie z %@ (%@)...", name, target.identifier.uuidString))
         central.connect(target, options: nil)
     }
 
@@ -145,7 +146,7 @@ final class BluetoothTransport: NSObject, ObservableObject {
         }
         queue.removeAll()
         connectionState = .disconnected
-        log(.system, "Rozłączono")
+        log(.system, L10n.t("Rozłączono"))
     }
 
     func send(at command: String, timeoutMs: UInt64 = 1500, endMarker: Character = ">") async -> Result<String, Error> {
@@ -165,12 +166,12 @@ final class BluetoothTransport: NSObject, ObservableObject {
     func startMonitor() -> Bool {
         guard connectionState == .connected, monitorTask == nil else { return false }
         isMonitoring = true
-        log(.system, "Nasłuch ATMA włączony (MS-CAN)")
+        log(.system, L10n.t("Nasłuch ATMA włączony (MS-CAN)"))
         monitorTask = Task { [weak self] in
             _ = await self?.send(STNCommand(payload: "ATMA", endMarker: ">", timeoutMs: 3_600_000))
             self?.isMonitoring = false
             self?.monitorTask = nil
-            self?.log(.system, "Nasłuch zatrzymany")
+            self?.log(.system, L10n.t("Nasłuch zatrzymany"))
         }
         return true
     }
@@ -178,21 +179,21 @@ final class BluetoothTransport: NSObject, ObservableObject {
     func startScanAndAutoConnect() {
         discoveredPeripherals.removeAll()
         guard central.state == .poweredOn else {
-            log(.system, "Włącz Bluetooth, aby połączyć się automatycznie")
+            log(.system, L10n.t("Włącz Bluetooth, aby połączyć się automatycznie"))
             return
         }
         if connectionState == .connected || connectionState == .connecting {
-            log(.system, "Połączenie jest już nawiązywane lub aktywne")
+            log(.system, L10n.t("Połączenie jest już nawiązywane lub aktywne"))
             return
         }
         guard hasRememberedPeripheral else {
-            log(.system, "Brak zapamiętanego adaptera — wybierz urządzenie z listy")
+            log(.system, L10n.t("Brak zapamiętanego adaptera — wybierz urządzenie z listy"))
             startScan()
             return
         }
         autoConnectStopTask?.cancel()
         autoConnectMode = true
-        log(.system, "Wyszukuję zapamiętany adapter i łączę automatycznie...")
+        log(.system, L10n.t("Wyszukuję zapamiętany adapter i łączę automatycznie..."))
         central.scanForPeripherals(
             withServices: nil,
             options: [CBCentralManagerScanOptionAllowDuplicatesKey: false]
@@ -202,7 +203,7 @@ final class BluetoothTransport: NSObject, ObservableObject {
             guard let self, self.autoConnectMode else { return }
             self.autoConnectMode = false
             self.central.stopScan()
-            self.log(.system, "Nie znaleziono adaptera vLinker MC+ w ciągu 15 s — sprawdź zasilanie adaptera i spróbuj ponownie")
+            self.log(.system, L10n.t("Nie znaleziono adaptera vLinker MC+ w ciągu 15 s — sprawdź zasilanie adaptera i spróbuj ponownie"))
         }
     }
 
@@ -251,7 +252,7 @@ final class BluetoothTransport: NSObject, ObservableObject {
     }
 
     private func describe(_ error: Error?) -> String {
-        guard let error else { return "brak błędu" }
+        guard let error else { return L10n.t("brak błędu") }
         let nsError = error as NSError
         return "\(nsError.domain) \(nsError.code): \(nsError.localizedDescription)"
     }
@@ -274,15 +275,15 @@ extension BluetoothTransport: CBCentralManagerDelegate {
         isBluetoothAvailable = central.state == .poweredOn
         let stateName: String
         switch central.state {
-        case .unknown: stateName = "nieznany"
-        case .resetting: stateName = "resetowanie"
-        case .unsupported: stateName = "nieobsługiwany na tym urządzeniu"
-        case .unauthorized: stateName = "brak uprawnień"
-        case .poweredOff: stateName = "wyłączony"
-        case .poweredOn: stateName = "włączony"
-        @unknown default: stateName = "nieznany"
+        case .unknown: stateName = L10n.t("nieznany")
+        case .resetting: stateName = L10n.t("resetowanie")
+        case .unsupported: stateName = L10n.t("nieobsługiwany na tym urządzeniu")
+        case .unauthorized: stateName = L10n.t("brak uprawnień")
+        case .poweredOff: stateName = L10n.t("wyłączony")
+        case .poweredOn: stateName = L10n.t("włączony")
+        @unknown default: stateName = L10n.t("nieznany")
         }
-        log(.system, "Stan Bluetooth: \(stateName)")
+        log(.system, L10n.f("Stan Bluetooth: %@", stateName))
         if central.state != .poweredOn {
             autoConnectMode = false
             autoConnectStopTask?.cancel()
@@ -290,7 +291,7 @@ extension BluetoothTransport: CBCentralManagerDelegate {
             central.stopScan()
             connectionState = .disconnected
             if central.state == .unauthorized {
-                log(.system, "Brak zgody na Bluetooth — sprawdź Ustawienia > Prywatność > Bluetooth")
+                log(.system, L10n.t("Brak zgody na Bluetooth — sprawdź Ustawienia > Prywatność > Bluetooth"))
             }
         }
     }
@@ -301,8 +302,9 @@ extension BluetoothTransport: CBCentralManagerDelegate {
             discoveredPeripherals.append(peripheral)
             let advertisedServices = (advertisementData[CBAdvertisementDataServiceUUIDsKey] as? [CBUUID])?
                 .map(\.uuidString)
-                .joined(separator: ", ") ?? "brak"
-            log(.system, "Znaleziono: \(advertisedName ?? peripheral.name ?? "bez nazwy"), RSSI \(RSSI) dBm, usługi: \(advertisedServices)")
+                .joined(separator: ", ") ?? L10n.t("brak")
+            let name = advertisedName ?? peripheral.name ?? L10n.t("bez nazwy")
+            log(.system, L10n.f("Znaleziono: %@, RSSI %@ dBm, usługi: %@", name, RSSI, advertisedServices))
         }
         if autoConnectMode {
             let stored = defaults.string(forKey: lastIdentifierKey).flatMap(UUID.init(uuidString:))
@@ -310,7 +312,8 @@ extension BluetoothTransport: CBCentralManagerDelegate {
                 autoConnectMode = false
                 autoConnectStopTask?.cancel()
                 autoConnectStopTask = nil
-                log(.system, "Automatyczne łączenie z \(peripheral.name ?? advertisedName ?? "adapterem")")
+                let name = peripheral.name ?? advertisedName ?? L10n.t("adapterem")
+                log(.system, L10n.f("Automatyczne łączenie z %@", name))
                 connect(peripheral)
             }
         }
@@ -321,13 +324,15 @@ extension BluetoothTransport: CBCentralManagerDelegate {
         connectedPeripheralName = peripheral.name
         peripheral.delegate = self
         notifySubscriptionRequested = false
-        log(.system, "Połączono BLE z \(peripheral.name ?? "bez nazwy") (\(peripheral.identifier.uuidString)), pobieram usługi...")
+        let name = peripheral.name ?? L10n.t("bez nazwy")
+        log(.system, L10n.f("Połączono BLE z %@ (%@), pobieram usługi...", name, peripheral.identifier.uuidString))
         peripheral.discoverServices(nil)
     }
 
     func centralManager(_ central: CBCentralManager, didFailToConnect peripheral: CBPeripheral, error: Error?) {
         connectionState = .disconnected
-        log(.system, "Nie udało się połączyć z \(peripheral.name ?? "adapterem"): \(describe(error))")
+        let name = peripheral.name ?? L10n.t("adapterem")
+        log(.system, L10n.f("Nie udało się połączyć z %@: %@", name, describe(error)))
     }
 
     func centralManager(_ central: CBCentralManager, didDisconnectPeripheral peripheral: CBPeripheral, error: Error?) {
@@ -339,12 +344,12 @@ extension BluetoothTransport: CBCentralManagerDelegate {
             notifySubscriptionRequested = false
             connectionState = .disconnected
             if let error {
-                log(.system, "Połączenie zostało zerwane: \(describe(error))")
+                log(.system, L10n.f("Połączenie zostało zerwane: %@", describe(error)))
             } else {
-                log(.system, "Połączenie utracone")
+                log(.system, L10n.t("Połączenie utracone"))
             }
             if autoReconnect, let last = lastPeripheral {
-                log(.system, "Automatyczne ponowne łączenie za 1,5 s...")
+                log(.system, L10n.t("Automatyczne ponowne łączenie za 1,5 s..."))
                 Task { [weak self] in
                     try? await Task.sleep(nanoseconds: 1_500_000_000)
                     guard let self, self.autoReconnect, self.connectionState != .connected else { return }
@@ -359,16 +364,16 @@ extension BluetoothTransport: CBCentralManagerDelegate {
 extension BluetoothTransport: CBPeripheralDelegate {
     func peripheral(_ peripheral: CBPeripheral, didDiscoverServices error: Error?) {
         if let error {
-            log(.system, "Błąd pobierania usług: \(describe(error))")
+            log(.system, L10n.f("Błąd pobierania usług: %@", describe(error)))
             return
         }
         let services = (peripheral.services ?? []).map { $0.uuid.uuidString }
-        log(.system, "Usługi BLE: \(services.isEmpty ? "brak" : services.joined(separator: ", "))")
+        log(.system, L10n.f("Usługi BLE: %@", services.isEmpty ? L10n.t("brak") : services.joined(separator: ", ")))
         if let service = peripheral.services?.first(where: { $0.uuid == Self.serviceUUID }) {
-            log(.system, "Wykryto usługę \(service.uuid.uuidString), pobieram charakterystyki \(Self.writeUUID.uuidString) i \(Self.notifyUUID.uuidString)...")
+            log(.system, L10n.f("Wykryto usługę %@, pobieram charakterystyki %@ i %@...", service.uuid.uuidString, Self.writeUUID.uuidString, Self.notifyUUID.uuidString))
             peripheral.discoverCharacteristics([Self.writeUUID, Self.notifyUUID], for: service)
         } else {
-            log(.system, "Nie znaleziono usługi \(Self.serviceUUID.uuidString), sprawdzam wszystkie charakterystyki...")
+            log(.system, L10n.f("Nie znaleziono usługi %@, sprawdzam wszystkie charakterystyki...", Self.serviceUUID.uuidString))
             for service in peripheral.services ?? [] {
                 peripheral.discoverCharacteristics(nil, for: service)
             }
@@ -377,45 +382,46 @@ extension BluetoothTransport: CBPeripheralDelegate {
 
     func peripheral(_ peripheral: CBPeripheral, didDiscoverCharacteristicsFor service: CBService, error: Error?) {
         if let error {
-            log(.system, "Błąd pobierania charakterystyk: \(describe(error))")
+            log(.system, L10n.f("Błąd pobierania charakterystyk: %@", describe(error)))
             return
         }
         let characteristics = (service.characteristics ?? []).map { $0.uuid.uuidString }
-        log(.system, "Charakterystyki \(service.uuid.uuidString): \(characteristics.isEmpty ? "brak" : characteristics.joined(separator: ", "))")
+        log(.system, L10n.f("Charakterystyki %@: %@", service.uuid.uuidString, characteristics.isEmpty ? L10n.t("brak") : characteristics.joined(separator: ", ")))
         for characteristic in service.characteristics ?? [] {
             let properties = characteristic.properties
             let canWrite = properties.contains(.write) || properties.contains(.writeWithoutResponse)
             if characteristic.uuid == Self.writeUUID || (writeCharacteristic == nil && canWrite) {
                 writeCharacteristic = characteristic
-                log(.system, "Charakterystyka zapisu: \(characteristic.uuid.uuidString) (\(canWrite ? "write" : "brak write"))")
+                log(.system, L10n.f("Charakterystyka zapisu: %@ (%@)", characteristic.uuid.uuidString, canWrite ? L10n.t("write") : L10n.t("brak write")))
             }
             if characteristic.uuid == Self.notifyUUID || (notifyCharacteristic == nil && properties.contains(.notify)) {
                 notifyCharacteristic = characteristic
-                log(.system, "Charakterystyka powiadomień: \(characteristic.uuid.uuidString)")
+                log(.system, L10n.f("Charakterystyka powiadomień: %@", characteristic.uuid.uuidString))
             }
         }
         if writeCharacteristic == nil {
-            log(.system, "Brak charakterystyki zapisu (szukano \(Self.writeUUID.uuidString) lub write/writeWithoutResponse)")
+            log(.system, L10n.f("Brak charakterystyki zapisu (szukano %@ lub write/writeWithoutResponse)", Self.writeUUID.uuidString))
         }
         if notifyCharacteristic == nil {
-            log(.system, "Brak charakterystyki powiadomień (szukano \(Self.notifyUUID.uuidString) lub notify)")
+            log(.system, L10n.f("Brak charakterystyki powiadomień (szukano %@ lub notify)", Self.notifyUUID.uuidString))
         }
         if writeCharacteristic != nil, let notify = notifyCharacteristic, !notifySubscriptionRequested {
             notifySubscriptionRequested = true
             peripheral.setNotifyValue(true, for: notify)
-            log(.system, "Czekam na aktywację powiadomień \(notify.uuid.uuidString)...")
+            log(.system, L10n.f("Czekam na aktywację powiadomień %@...", notify.uuid.uuidString))
         }
     }
 
     func peripheral(_ peripheral: CBPeripheral, didUpdateNotificationStateFor characteristic: CBCharacteristic, error: Error?) {
         guard characteristic.uuid == notifyCharacteristic?.uuid else { return }
         if let error {
-            log(.system, "Subskrypcja powiadomień \(characteristic.uuid.uuidString) nie powiodła się: \(describe(error))")
+            log(.system, L10n.f("Subskrypcja powiadomień %@ nie powiodła się: %@", characteristic.uuid.uuidString, describe(error)))
         } else if characteristic.isNotifying {
-            log(.system, "Subskrypcja powiadomień \(characteristic.uuid.uuidString) aktywna")
+            log(.system, L10n.f("Subskrypcja powiadomień %@ aktywna", characteristic.uuid.uuidString))
             if writeCharacteristic != nil && connectionState == .connecting {
                 connectionState = .connected
-                log(.system, "Połączono i skonfigurowano \(peripheral.name ?? "urządzenie BLE")")
+                let name = peripheral.name ?? L10n.t("urządzeniem BLE")
+                log(.system, L10n.f("Połączono i skonfigurowano %@", name))
             }
         }
     }
@@ -431,7 +437,7 @@ extension BluetoothTransport: CBPeripheralDelegate {
 
     func peripheral(_ peripheral: CBPeripheral, didWriteValueFor characteristic: CBCharacteristic, error: Error?) {
         if let error {
-            log(.system, "Błąd zapisu \(characteristic.uuid.uuidString): \(describe(error))")
+            log(.system, L10n.f("Błąd zapisu %@: %@", characteristic.uuid.uuidString, describe(error)))
         }
     }
 }

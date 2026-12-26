@@ -30,6 +30,12 @@ final class SettingsRepository: ObservableObject {
     @Published var appTheme: AppTheme {
         didSet { defaults.set(appTheme.rawValue, forKey: Key.appTheme) }
     }
+    @Published var language: AppLanguage {
+        didSet {
+            L10n.language = language
+            defaults.set(language.rawValue, forKey: Key.language)
+        }
+    }
 
     private let defaults: UserDefaults
     private enum Key {
@@ -42,6 +48,7 @@ final class SettingsRepository: ObservableObject {
         static let safety = "volvo_p3.safety.settings"
         static let dashboard = "volvo_p3.live.dashboard"
         static let appTheme = "volvo_p3.appearance.theme"
+        static let language = "volvo_p3.appearance.language"
     }
 
     init(defaults: UserDefaults = .standard) {
@@ -62,6 +69,10 @@ final class SettingsRepository: ObservableObject {
         safetySettings = Self.decode(defaults, key: Key.safety) ?? SafetySettings()
         dashboardConfig = Self.decode(defaults, key: Key.dashboard) ?? LiveDashboardConfig()
         appTheme = AppTheme(rawValue: defaults.string(forKey: Key.appTheme) ?? "") ?? .dark
+        let storedLanguage = defaults.string(forKey: Key.language).flatMap(AppLanguage.init(rawValue:))
+        let resolvedLanguage = storedLanguage ?? .polish
+        language = resolvedLanguage
+        L10n.language = resolvedLanguage
     }
 
     private func persist<T: Encodable>(_ value: T) {

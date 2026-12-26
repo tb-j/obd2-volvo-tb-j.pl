@@ -33,7 +33,7 @@ struct DashboardView: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
             Spacer()
-            Toggle("Połączenie z adapterem", isOn: connectionBinding)
+            Toggle(L10n.t("Połączenie z adapterem"), isOn: connectionBinding)
                 .labelsHidden()
                 .disabled(!viewModel.isBluetoothAvailable)
         }
@@ -84,37 +84,37 @@ struct DashboardView: View {
 
     private var liveParametersCard: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Parametry na żywo")
+            Text(L10n.t("Parametry na żywo"))
                 .font(.title3.bold())
-            paramRow("Napięcie akumulatora", voltageValue(telemetry.voltage))
-            paramRow("SOC akumulatora", percentValue(telemetry.batterySocPct))
-            paramRow("Prąd akumulatora", ampsValue(telemetry.batteryCurrentA))
-            paramRow("Temperatura płynu", celsiusValue(telemetry.coolantTempC))
-            paramRow("Temperatura oleju", celsiusValue(telemetry.oilTempC))
-            paramRow("Temperatura dolotowa", celsiusValue(telemetry.intakeTempC))
-            paramRow("Temperatura zewnętrzna", celsiusValue(telemetry.outsideTempC))
-            paramRow("Obroty silnika", rpmValue)
-            paramRow("Obciążenie silnika", percentValue(telemetry.engineLoadPct))
-            paramRow("Ciśnienie w kolektorze", kpaValue(telemetry.mapKpa))
-            paramRow("Przepływ powietrza (MAF)", gpsValue(telemetry.mafGs))
-            paramRow("Przepustnica", percentValue(telemetry.throttlePct))
-            paramRow("Pedal gazu", percentValue(telemetry.acceleratorPedalPct))
-            paramRow("Moment obrotowy", percentValue(telemetry.torquePct))
-            paramRow("Ciśnienie atmosferyczne", kpaValue(telemetry.baroKpa))
-            paramRow("Ciśnienie paliwa", kpaValue(telemetry.fuelPressureKpa))
-            paramRow("Ciśnienie paliwa (rail)", kpaValue(telemetry.fuelRailPressureKpa))
-            paramRow("EGR", percentValue(telemetry.egrPct))
-            paramRow("Temperatura spalin 1", celsiusValue(telemetry.egt1C))
-            paramRow("Temperatura spalin 2", celsiusValue(telemetry.egt2C))
-            paramRow("Zużycie paliwa", lphValue(telemetry.engineFuelRateLph))
-            paramRow("Kąt wyprzedzenia", degreesValue(telemetry.timingAdvanceDeg))
-            paramRow("Napięcie sterownika", voltageValue(telemetry.controlModuleVoltage))
-            paramRow("Czas pracy silnika", runtimeValue)
-            paramRow("Dystans z MIL", distanceValue)
-            paramRow("Korekta paliwa (krótka)", percentValue(telemetry.shortFuelTrimPct))
-            paramRow("Korekta paliwa (długa)", percentValue(telemetry.longFuelTrimPct))
-            paramRow("Poziom paliwa", percentValue(telemetry.fuelLevelPct))
-            paramRow("Status pieca", webastoStatusLabel)
+            paramRow(L10n.t("Napięcie akumulatora"), voltageValue(telemetry.voltage))
+            paramRow(L10n.t("SOC akumulatora"), percentValue(telemetry.batterySocPct))
+            paramRow(L10n.t("Prąd akumulatora"), ampsValue(telemetry.batteryCurrentA))
+            paramRow(L10n.t("Temperatura płynu"), celsiusValue(telemetry.coolantTempC))
+            paramRow(L10n.t("Temperatura oleju"), celsiusValue(telemetry.oilTempC))
+            paramRow(L10n.t("Temperatura dolotowa"), celsiusValue(telemetry.intakeTempC))
+            paramRow(L10n.t("Temperatura zewnętrzna"), celsiusValue(telemetry.outsideTempC))
+            paramRow(L10n.t("Obroty silnika"), rpmValue)
+            paramRow(L10n.t("Obciążenie silnika"), percentValue(telemetry.engineLoadPct))
+            paramRow(L10n.t("Ciśnienie w kolektorze"), kpaValue(telemetry.mapKpa))
+            paramRow(L10n.t("Przepływ powietrza (MAF)"), gpsValue(telemetry.mafGs))
+            paramRow(L10n.t("Przepustnica"), percentValue(telemetry.throttlePct))
+            paramRow(L10n.t("Pedal gazu"), percentValue(telemetry.acceleratorPedalPct))
+            paramRow(L10n.t("Moment obrotowy"), percentValue(telemetry.torquePct))
+            paramRow(L10n.t("Ciśnienie atmosferyczne"), kpaValue(telemetry.baroKpa))
+            paramRow(L10n.t("Ciśnienie paliwa"), kpaValue(telemetry.fuelPressureKpa))
+            paramRow(L10n.t("Ciśnienie paliwa (rail)"), kpaValue(telemetry.fuelRailPressureKpa))
+            paramRow(L10n.t("EGR"), percentValue(telemetry.egrPct))
+            paramRow(L10n.t("Temperatura spalin 1"), celsiusValue(telemetry.egt1C))
+            paramRow(L10n.t("Temperatura spalin 2"), celsiusValue(telemetry.egt2C))
+            paramRow(L10n.t("Zużycie paliwa"), lphValue(telemetry.engineFuelRateLph))
+            paramRow(L10n.t("Kąt wyprzedzenia"), degreesValue(telemetry.timingAdvanceDeg))
+            paramRow(L10n.t("Napięcie sterownika"), voltageValue(telemetry.controlModuleVoltage))
+            paramRow(L10n.t("Czas pracy silnika"), runtimeValue)
+            paramRow(L10n.t("Dystans z MIL"), distanceValue)
+            paramRow(L10n.t("Korekta paliwa (krótka)"), percentValue(telemetry.shortFuelTrimPct))
+            paramRow(L10n.t("Korekta paliwa (długa)"), percentValue(telemetry.longFuelTrimPct))
+            paramRow(L10n.t("Poziom paliwa"), percentValue(telemetry.fuelLevelPct))
+            paramRow(L10n.t("Status pieca"), webastoStatusLabel)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .cardStyle()
@@ -133,10 +133,10 @@ struct DashboardView: View {
 
     private var connectionStatusText: String {
         switch viewModel.connectionState {
-        case .disconnected: return "Rozłączony"
-        case .connecting: return "Łączenie..."
+        case .disconnected: return L10n.t("Rozłączony")
+        case .connecting: return L10n.t("Łączenie...")
         case .connected:
-            return viewModel.connectedPeripheralName.map { "Połączono z \($0)" } ?? "Połączono"
+            return viewModel.connectedPeripheralName.map { L10n.f("Połączono z %@", $0) } ?? L10n.t("Połączono")
         }
     }
 
@@ -203,11 +203,11 @@ struct DashboardView: View {
                 .font(.caption)
                 .foregroundStyle(Color.volvoMuted)
             HStack {
-                Text("Zadane: \(requested)")
+                Text("\(L10n.t("Zadane:")) \(requested)")
                     .font(.subheadline.bold())
                     .foregroundStyle(Color.volvoOnSurface)
                 Spacer()
-                Text("Rzeczywiste: \(actual)")
+                Text("\(L10n.t("Rzeczywiste:")) \(actual)")
                     .font(.subheadline.bold())
                     .foregroundStyle(highlighted ? Color.volvoError : Color.volvoOnSurface)
             }
@@ -218,17 +218,17 @@ struct DashboardView: View {
     }
 
     private var drivingCard: some View {
-        sectionCard("Jazda i DPF") {
+        sectionCard(L10n.t("Jazda i DPF")) {
             LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 12) {
-                tile("EGT przed DPF", celsiusValue(telemetry.egt1C), highlighted: regenActive)
-                tile("EGT za DPF", celsiusValue(telemetry.egt2C), highlighted: regenActive)
-                tile("Sadza DPF", sootValue, highlighted: sootHigh)
-                tile("Od regeneracji", regenDistanceValue)
-                tile("Płyn chłodzący", celsiusValue(telemetry.coolantTempC))
-                tile("Olej silnikowy", celsiusValue(telemetry.oilTempC))
+                tile(L10n.t("EGT przed DPF"), celsiusValue(telemetry.egt1C), highlighted: regenActive)
+                tile(L10n.t("EGT za DPF"), celsiusValue(telemetry.egt2C), highlighted: regenActive)
+                tile(L10n.t("Sadza DPF"), sootValue, highlighted: sootHigh)
+                tile(L10n.t("Od regeneracji"), regenDistanceValue)
+                tile(L10n.t("Płyn chłodzący"), celsiusValue(telemetry.coolantTempC))
+                tile(L10n.t("Olej silnikowy"), celsiusValue(telemetry.oilTempC))
             }
             if regenActive {
-                Text("Trwa wypalanie DPF — nie gaś silnika.")
+                Text(L10n.t("Trwa wypalanie DPF — nie gaś silnika."))
                     .font(.caption.bold())
                     .foregroundStyle(Color.volvoError)
             }
@@ -236,9 +236,9 @@ struct DashboardView: View {
     }
 
     private var injectionCard: some View {
-        sectionCard("Układ wtryskowy i paliwowy") {
+        sectionCard(L10n.t("Układ wtryskowy i paliwowy")) {
             pairRow(
-                "Ciśnienie paliwa (rail)",
+                L10n.t("Ciśnienie paliwa (rail)"),
                 requested: kpaValue(telemetry.frpRequestedKpa),
                 actual: kpaValue(telemetry.fuelRailPressureKpa),
                 highlighted: frpDiverged
@@ -246,46 +246,46 @@ struct DashboardView: View {
             LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 8) {
                 ForEach(0..<4, id: \.self) { index in
                     tile(
-                        "Wtryskiwacz cyl. \(index + 1)",
+                        L10n.f("Wtryskiwacz cyl. %d", index + 1),
                         injectorValue(index),
                         highlighted: injectorHighlighted(index)
                     )
                 }
             }
-            Text("Korekty bliskie 0 są prawidłowe; odchyłki powyżej ±1,5 mg/skok wymagają uwagi.")
+            Text(L10n.t("Korekty bliskie 0 są prawidłowe; odchyłki powyżej ±1,5 mg/skok wymagają uwagi."))
                 .font(.caption2)
                 .foregroundStyle(Color.volvoMuted)
         }
     }
 
     private var airCard: some View {
-        sectionCard("Doładowanie i powietrze") {
+        sectionCard(L10n.t("Doładowanie i powietrze")) {
             pairRow(
-                "Doładowanie (MAP)",
+                L10n.t("Doładowanie (MAP)"),
                 requested: kpaValue(telemetry.mapRequestedKpa),
                 actual: kpaValue(telemetry.mapKpa),
                 highlighted: mapDiverged
             )
             pairRow(
-                "EGR",
+                L10n.t("EGR"),
                 requested: percentValue(telemetry.egrPct),
                 actual: percentValue(telemetry.egrActualPct),
                 highlighted: egrDiverged
             )
-            tile("Przepływ powietrza (MAF)", gpsValue(telemetry.mafGs))
+            tile(L10n.t("Przepływ powietrza (MAF)"), gpsValue(telemetry.mafGs))
         }
     }
 
     private var powerCard: some View {
-        sectionCard("Zasilanie i ładowanie") {
+        sectionCard(L10n.t("Zasilanie i ładowanie")) {
             LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 12) {
-                tile("Napięcie akumulatora", voltageValue(telemetry.voltage), highlighted: lowBattery)
-                tile("SOC akumulatora", percentValue(telemetry.batterySocPct))
-                tile("Prąd akumulatora", ampsValue(telemetry.batteryCurrentA))
-                tile("Napięcie sterownika", voltageValue(telemetry.controlModuleVoltage))
+                tile(L10n.t("Napięcie akumulatora"), voltageValue(telemetry.voltage), highlighted: lowBattery)
+                tile(L10n.t("SOC akumulatora"), percentValue(telemetry.batterySocPct))
+                tile(L10n.t("Prąd akumulatora"), ampsValue(telemetry.batteryCurrentA))
+                tile(L10n.t("Napięcie sterownika"), voltageValue(telemetry.controlModuleVoltage))
             }
             if lowBattery {
-                Text("Napięcie spoczynkowe niskie — sprawdź akumulator główny lub pomocniczy.")
+                Text(L10n.t("Napięcie spoczynkowe niskie — sprawdź akumulator główny lub pomocniczy."))
                     .font(.caption.bold())
                     .foregroundStyle(Color.volvoError)
             }
@@ -347,12 +347,12 @@ struct DashboardView: View {
 
     private var webastoStatusLabel: String {
         switch viewModel.telemetry.webastoStatus {
-        case .unknown: return "nieznany"
-        case .off: return "wyłączony"
-        case .starting: return "rozruch"
-        case .running: return "praca pełna"
-        case .coolingDown: return "wychładzanie"
-        case .error: return "błąd"
+        case .unknown: return L10n.t("nieznany")
+        case .off: return L10n.t("wyłączony")
+        case .starting: return L10n.t("rozruch")
+        case .running: return L10n.t("praca pełna")
+        case .coolingDown: return L10n.t("wychładzanie")
+        case .error: return L10n.t("błąd")
         }
     }
 

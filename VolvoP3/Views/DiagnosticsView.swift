@@ -30,12 +30,12 @@ struct DiagnosticsView: View {
                 .padding(16)
             }
             .background(Color.volvoBackground)
-            .navigationTitle("Diagnostyka")
+            .navigationTitle(L10n.t("Diagnostyka"))
             .alert(item: $clearTarget) { target in
                 Alert(
-                    title: Text("Potwierdź kasowanie"),
-                    message: Text("Kasowanie resetuje gotowość OBD i nie naprawia przyczyny usterki."),
-                    primaryButton: .destructive(Text("Kasuj")) { performClear(target) },
+                    title: Text(L10n.t("Potwierdź kasowanie")),
+                    message: Text(L10n.t("Kasowanie resetuje gotowość OBD i nie naprawia przyczyny usterki.")),
+                    primaryButton: .destructive(Text(L10n.t("Kasuj"))) { performClear(target) },
                     secondaryButton: .cancel()
                 )
             }
@@ -51,7 +51,7 @@ struct DiagnosticsView: View {
                     if viewModel.isFullScanning {
                         ProgressView()
                     }
-                    Text(viewModel.isFullScanning ? "Skanuję moduły…" : "Pełna diagnostyka błędów")
+                    Text(viewModel.isFullScanning ? L10n.t("Skanuję moduły…") : L10n.t("Pełna diagnostyka błędów"))
                         .frame(maxWidth: .infinity)
                 }
             }
@@ -59,20 +59,20 @@ struct DiagnosticsView: View {
             .tint(.volvoAccent)
             .disabled(viewModel.isFullScanning)
 
-            Text("Błędy silnika (OBD2)")
+            Text(L10n.t("Błędy silnika (OBD2)"))
                 .font(.headline)
             if viewModel.readOnly {
-                Text("Kasowanie zablokowane — tryb tylko do odczytu.")
+                Text(L10n.t("Kasowanie zablokowane — tryb tylko do odczytu."))
                     .font(.caption)
                     .foregroundStyle(Color.volvoSuccess)
             }
             HStack(spacing: 8) {
-                actionButton("Bieżące", disabled: viewModel.isFullScanning) { viewModel.readCurrent() }
-                actionButton("Pending", disabled: viewModel.isFullScanning) { viewModel.readPending() }
-                actionButton("Kasuj", destructive: true, disabled: viewModel.isFullScanning) { clearTarget = .obd }
+                actionButton(L10n.t("Bieżące"), disabled: viewModel.isFullScanning) { viewModel.readCurrent() }
+                actionButton(L10n.t("Pending"), disabled: viewModel.isFullScanning) { viewModel.readPending() }
+                actionButton(L10n.t("Kasuj"), destructive: true, disabled: viewModel.isFullScanning) { clearTarget = .obd }
             }
 
-            Text("Moduły (UDS 0x19)")
+            Text(L10n.t("Moduły (UDS 0x19)"))
                 .font(.headline)
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 110), spacing: 8)], spacing: 8) {
                 ForEach(viewModel.modules) { module in
@@ -86,8 +86,8 @@ struct DiagnosticsView: View {
                 }
             }
             HStack(spacing: 8) {
-                actionButton("Kasuj ECM", destructive: true, disabled: viewModel.isFullScanning) { clearTarget = .ecm }
-                actionButton("Kasuj CEM", destructive: true, disabled: viewModel.isFullScanning) { clearTarget = .cem }
+                actionButton(L10n.t("Kasuj ECM"), destructive: true, disabled: viewModel.isFullScanning) { clearTarget = .ecm }
+                actionButton(L10n.t("Kasuj CEM"), destructive: true, disabled: viewModel.isFullScanning) { clearTarget = .cem }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -96,13 +96,13 @@ struct DiagnosticsView: View {
 
     private var measurementsCard: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Pomiary")
+            Text(L10n.t("Pomiary"))
                 .font(.headline)
             NavigationLink {
                 LiveDashboardConfigView()
             } label: {
                 HStack {
-                    Text("DID-y wskaźników DPF, wtrysku i doładowania")
+                    Text(L10n.t("DID-y wskaźników DPF, wtrysku i doładowania"))
                         .font(.subheadline)
                     Spacer()
                     Image(systemName: "chevron.right")
@@ -140,10 +140,10 @@ struct DiagnosticsView: View {
 
     private var dtcListCard: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Wynik")
+            Text(L10n.t("Wynik"))
                 .font(.headline)
             if viewModel.lastDtc.isEmpty {
-                Text("Brak odczytanych błędów")
+                Text(L10n.t("Brak odczytanych błędów"))
                     .font(.subheadline)
                     .foregroundStyle(Color.volvoMuted)
             } else {
@@ -181,9 +181,9 @@ struct DiagnosticsView: View {
 
     private var freezeFrameCard: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Freeze frame")
+            Text(L10n.t("Freeze frame"))
                 .font(.headline)
-            Button("Odczytaj freeze frame") { viewModel.loadFreezeFrame() }
+            Button(L10n.t("Odczytaj freeze frame")) { viewModel.loadFreezeFrame() }
                 .buttonStyle(.bordered)
             if !viewModel.freezeFrame.isEmpty {
                 Text(viewModel.freezeFrame)

@@ -29,47 +29,47 @@ struct CodingView: View {
                 .padding(16)
             }
             .background(Color.volvoBackground)
-            .navigationTitle("Kodowanie")
+            .navigationTitle(L10n.t("Kodowanie"))
             .alert(item: $writeTarget) { item in
                 Alert(
-                    title: Text("Potwierdź zapis"),
-                    message: Text("Zapiszesz \(item.valueHex) do modułu \(item.module), DID \(item.did). Upewnij się, że to właściwa wartość."),
-                    primaryButton: .destructive(Text("Zapisz")) { viewModel.write(item) },
+                    title: Text(L10n.t("Potwierdź zapis")),
+                    message: Text(L10n.f("Zapiszesz %@ do modułu %@, DID %@. Upewnij się, że to właściwa wartość.", item.valueHex, item.module, item.did)),
+                    primaryButton: .destructive(Text(L10n.t("Zapisz"))) { viewModel.write(item) },
                     secondaryButton: .cancel()
                 )
             }
             .alert(item: $restoreTarget) { item in
                 Alert(
-                    title: Text("Przywrócić oryginał?"),
-                    message: Text("Przywróci wartość \(item.originalHex ?? "") w module \(item.module)."),
-                    primaryButton: .destructive(Text("Przywróć")) { viewModel.restore(item) },
+                    title: Text(L10n.t("Przywrócić oryginał?")),
+                    message: Text(L10n.f("Przywróci wartość %@ w module %@.", item.originalHex ?? "", item.module)),
+                    primaryButton: .destructive(Text(L10n.t("Przywróć"))) { viewModel.restore(item) },
                     secondaryButton: .cancel()
                 )
             }
-            .alert("Reset interwału serwisowego", isPresented: $showSriConfirm) {
-                Button("Resetuj", role: .destructive) { viewModel.resetService() }
-                Button("Anuluj", role: .cancel) {}
+            .alert(L10n.t("Reset interwału serwisowego"), isPresented: $showSriConfirm) {
+                Button(L10n.t("Resetuj"), role: .destructive) { viewModel.resetService() }
+                Button(L10n.t("Anuluj"), role: .cancel) {}
             } message: {
-                Text("Wyślesz skonfigurowaną komendę SRI do CEM. Wykonuj tylko przy świadomie wykonywanym serwisie.")
+                Text(L10n.t("Wyślesz skonfigurowaną komendę SRI do CEM. Wykonuj tylko przy świadomie wykonywanym serwisie."))
             }
         }
     }
 
     private var addCard: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("Dodaj parametr DID")
+            Text(L10n.t("Dodaj parametr DID"))
                 .font(.headline)
-            field("Nazwa (np. DRL)", text: $name)
-            field("Moduł (np. 726 / 7E0)", text: $module)
-            field("DID (np. 04 01)", text: $did)
-            field("Wartość HEX", text: $value)
-            Picker("Szyna", selection: $bus) {
-                Text("MS-CAN").tag(ActiveBusKind.msCan)
-                Text("HS-CAN").tag(ActiveBusKind.hsCan)
+            field(L10n.t("Nazwa (np. DRL)"), text: $name)
+            field(L10n.t("Moduł (np. 726 / 7E0)"), text: $module)
+            field(L10n.t("DID (np. 04 01)"), text: $did)
+            field(L10n.t("Wartość HEX"), text: $value)
+            Picker(L10n.t("Szyna"), selection: $bus) {
+                Text(L10n.t("MS-CAN")).tag(ActiveBusKind.msCan)
+                Text(L10n.t("HS-CAN")).tag(ActiveBusKind.hsCan)
             }
             .pickerStyle(.segmented)
 
-            Button("Dodaj") {
+            Button(L10n.t("Dodaj")) {
                 viewModel.add(
                     CodingItem(
                         name: name,
@@ -94,15 +94,15 @@ struct CodingView: View {
 
     private var itemsCard: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Parametry")
+            Text(L10n.t("Parametry"))
                 .font(.headline)
             if viewModel.readOnly {
-                Text("Tryb tylko do odczytu — zapisy są zablokowane.")
+                Text(L10n.t("Tryb tylko do odczytu — zapisy są zablokowane."))
                     .font(.caption)
                     .foregroundStyle(Color.volvoSuccess)
             }
             if viewModel.codingItems.isEmpty {
-                Text("Brak zapisanych parametrów")
+                Text(L10n.t("Brak zapisanych parametrów"))
                     .font(.subheadline)
                     .foregroundStyle(Color.volvoMuted)
             } else {
@@ -116,26 +116,26 @@ struct CodingView: View {
                                 .font(.caption)
                                 .foregroundStyle(Color.volvoMuted)
                         }
-                        Text("Wartość: \(item.valueHex)")
+                        Text(L10n.f("Wartość: %@", item.valueHex))
                             .font(.system(.caption, design: .monospaced))
                         if let original = item.originalHex {
-                            Text("Kopia: \(original)")
+                            Text(L10n.f("Kopia: %@", original))
                                 .font(.caption)
                                 .foregroundStyle(Color.volvoMuted)
                         }
                         HStack(spacing: 8) {
-                            Button("Odczyt") { viewModel.read(item) }
+                            Button(L10n.t("Odczyt")) { viewModel.read(item) }
                                 .buttonStyle(.bordered)
-                            Button("Zapisz") { writeTarget = item }
+                            Button(L10n.t("Zapisz")) { writeTarget = item }
                                 .buttonStyle(.borderedProminent)
                                 .tint(Color.volvoAccent)
                                 .disabled(viewModel.readOnly)
                             if item.originalHex != nil {
-                                Button("Przywróć") { restoreTarget = item }
+                                Button(L10n.t("Przywróć")) { restoreTarget = item }
                                     .buttonStyle(.bordered)
                                     .disabled(viewModel.readOnly)
                             }
-                            Button("Usuń") { viewModel.remove(item) }
+                            Button(L10n.t("Usuń")) { viewModel.remove(item) }
                                 .buttonStyle(.bordered)
                                 .tint(.volvoError)
                         }
@@ -152,12 +152,12 @@ struct CodingView: View {
 
     private var serviceCard: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Interwał serwisowy (SRI)")
+            Text(L10n.t("Interwał serwisowy (SRI)"))
                 .font(.headline)
-            Text("Wysyła skonfigurowaną komendę UDS do CEM (0x726) po MS-CAN. Komendę ustawisz w zakładce Serwis.")
+            Text(L10n.t("Wysyła skonfigurowaną komendę UDS do CEM (0x726) po MS-CAN. Komendę ustawisz w zakładce Serwis."))
                 .font(.caption)
                 .foregroundStyle(Color.volvoMuted)
-            Button("Resetuj interwał serwisowy") { showSriConfirm = true }
+            Button(L10n.t("Resetuj interwał serwisowy")) { showSriConfirm = true }
                 .buttonStyle(.borderedProminent)
                 .tint(Color.volvoError)
                 .disabled(viewModel.readOnly)

@@ -34,9 +34,9 @@ final class CodingViewModel: ObservableObject {
                 if let index = repository.settings.codingItems.firstIndex(where: { $0.id == item.id }) {
                     repository.settings.codingItems[index].valueHex = value
                 }
-                message = "Odczyt: \(value)"
+                message = L10n.f("Odczyt: %@", value)
             } else {
-                message = "Nie udało się odczytać DID"
+                message = L10n.t("Nie udało się odczytać DID")
             }
         }
     }
@@ -45,7 +45,7 @@ final class CodingViewModel: ObservableObject {
         Task {
             let result = await repository.writeCoding(item)
             switch result {
-            case .success(let raw): message = "Zapis wysłany: \(raw)"
+            case .success(let raw): message = L10n.f("Zapis wysłany: %@", raw)
             case .failure(let error): message = error.localizedDescription
             }
         }
@@ -55,7 +55,7 @@ final class CodingViewModel: ObservableObject {
         Task {
             let result = await repository.restoreCoding(item)
             switch result {
-            case .success: message = "Przywrócono oryginalną wartość"
+            case .success: message = L10n.t("Przywrócono oryginalną wartość")
             case .failure(let error): message = error.localizedDescription
             }
         }

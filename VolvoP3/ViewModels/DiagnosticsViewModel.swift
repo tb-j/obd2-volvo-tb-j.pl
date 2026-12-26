@@ -12,7 +12,7 @@ final class DiagnosticsViewModel: ObservableObject {
     @Published var readOnly = true
     @Published var isFullScanning = false
 
-    let modules = DiagnosticModule.supported
+    var modules: [DiagnosticModule] { DiagnosticModule.supported }
 
     private var cancellables = Set<AnyCancellable>()
 
@@ -32,7 +32,7 @@ final class DiagnosticsViewModel: ObservableObject {
     func runFullDiagnostics() {
         guard !isFullScanning else { return }
         isFullScanning = true
-        repository.lastDiagnosticMessage = "Pełna diagnostyka w toku…"
+        repository.lastDiagnosticMessage = L10n.t("Pełna diagnostyka w toku…")
         Task {
             await repository.runFullDiagnostics()
             isFullScanning = false

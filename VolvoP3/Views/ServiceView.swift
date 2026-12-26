@@ -35,7 +35,7 @@ struct ServiceView: View {
                 .padding(16)
             }
             .background(Color.volvoBackground)
-            .navigationTitle("Serwis")
+            .navigationTitle(L10n.t("Serwis"))
             .onAppear {
                 if !loaded { load() }
             }
@@ -44,12 +44,12 @@ struct ServiceView: View {
 
     private var vehicleCard: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("Profil pojazdu")
+            Text(L10n.t("Profil pojazdu"))
                 .font(.headline)
-            field("Model", text: $vehicleModel)
-            field("Rocznik", text: $vehicleYear)
-            field("Silnik", text: $vehicleEngine)
-            Button("Zapisz profil") {
+            field(L10n.t("Model"), text: $vehicleModel)
+            field(L10n.t("Rocznik"), text: $vehicleYear)
+            field(L10n.t("Silnik"), text: $vehicleEngine)
+            Button(L10n.t("Zapisz profil")) {
                 viewModel.saveVehicle(
                     VehicleProfile(
                         model: vehicleModel,
@@ -67,12 +67,12 @@ struct ServiceView: View {
 
     private var safetyCard: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Bezpieczeństwo")
+            Text(L10n.t("Bezpieczeństwo"))
                 .font(.headline)
-            Toggle("Tryb tylko do odczytu (blokuje zapisy i kasowanie)", isOn: $readOnlyMode)
-            Toggle("Potwierdzaj zapisy", isOn: $confirmWrites)
-            Toggle("Waliduj bajty HEX przed zapisem", isOn: $validateHex)
-            Button("Zapisz ustawienia bezpieczeństwa") {
+            Toggle(L10n.t("Tryb tylko do odczytu (blokuje zapisy i kasowanie)"), isOn: $readOnlyMode)
+            Toggle(L10n.t("Potwierdzaj zapisy"), isOn: $confirmWrites)
+            Toggle(L10n.t("Waliduj bajty HEX przed zapisem"), isOn: $validateHex)
+            Button(L10n.t("Zapisz ustawienia bezpieczeństwa")) {
                 viewModel.saveSafety(
                     SafetySettings(
                         readOnlyMode: readOnlyMode,
@@ -84,8 +84,8 @@ struct ServiceView: View {
             .buttonStyle(.borderedProminent)
             .tint(readOnlyMode ? Color.volvoSuccess : Color.volvoError)
             Text(readOnlyMode
-                 ? "Zapisy do auta są zablokowane. To najbezpieczniejszy stan."
-                 : "Zapisy odblokowane. Każdy zapis wykonuj świadomie.")
+                 ? L10n.t("Zapisy do auta są zablokowane. To najbezpieczniejszy stan.")
+                 : L10n.t("Zapisy odblokowane. Każdy zapis wykonuj świadomie."))
                 .font(.caption)
                 .foregroundStyle(readOnlyMode ? Color.volvoSuccess : Color.volvoError)
         }
@@ -95,12 +95,12 @@ struct ServiceView: View {
 
     private var dpfCard: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("DPF (diesel)")
+            Text(L10n.t("DPF (diesel)"))
                 .font(.headline)
-            field("DID sadzy (np. z podsłuchu)", text: $sootDid)
-            field("Mnożnik skali sadzy", text: $sootScale)
-            field("DID regeneracji", text: $regenDid)
-            Button("Zapisz DID DPF") {
+            field(L10n.t("DID sadzy (np. z podsłuchu)"), text: $sootDid)
+            field(L10n.t("Mnożnik skali sadzy"), text: $sootScale)
+            field(L10n.t("DID regeneracji"), text: $regenDid)
+            Button(L10n.t("Zapisz DID DPF")) {
                 viewModel.saveDpf(
                     DpfConfig(
                         sootDid: sootDid,
@@ -110,21 +110,21 @@ struct ServiceView: View {
                 )
             }
             .buttonStyle(.bordered)
-            Button("Odczytaj DPF") { viewModel.readDpf() }
+            Button(L10n.t("Odczytaj DPF")) { viewModel.readDpf() }
                 .buttonStyle(.borderedProminent)
                 .tint(Color.volvoAccent)
 
             if let value = viewModel.dpf.sootValue {
-                Text(String(format: "Sadza: %.1f %@", value, viewModel.dpfConfig.sootUnit))
+                Text(L10n.f("Sadza: %.1f %@", value, viewModel.dpfConfig.sootUnit))
                     .font(.subheadline.bold())
             }
             if let raw = viewModel.dpf.sootRaw {
-                Text("Surowe: \(raw)")
+                Text(L10n.f("Surowe: %@", raw))
                     .font(.system(.caption, design: .monospaced))
                     .foregroundStyle(Color.volvoMuted)
             }
             if let regen = viewModel.dpf.regenStatus {
-                Text("Regeneracja: \(regen)")
+                Text(L10n.f("Regeneracja: %@", regen))
                     .font(.system(.caption, design: .monospaced))
                     .foregroundStyle(Color.volvoMuted)
             }
@@ -135,14 +135,14 @@ struct ServiceView: View {
 
     private var alertsCard: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Alerty")
+            Text(L10n.t("Alerty"))
                 .font(.headline)
-            Toggle("Niskie napięcie", isOn: $lowVoltageEnabled)
-            field("Próg napięcia (V)", text: $lowVoltageThreshold)
-            Toggle("Wysoka temperatura płynu", isOn: $highCoolantEnabled)
-            field("Próg temperatury (°C)", text: $highCoolantThreshold)
-            Toggle("Nowy błąd DTC", isOn: $newDtcEnabled)
-            Button("Zapisz alerty") {
+            Toggle(L10n.t("Niskie napięcie"), isOn: $lowVoltageEnabled)
+            field(L10n.t("Próg napięcia (V)"), text: $lowVoltageThreshold)
+            Toggle(L10n.t("Wysoka temperatura płynu"), isOn: $highCoolantEnabled)
+            field(L10n.t("Próg temperatury (°C)"), text: $highCoolantThreshold)
+            Toggle(L10n.t("Nowy błąd DTC"), isOn: $newDtcEnabled)
+            Button(L10n.t("Zapisz alerty")) {
                 viewModel.saveAlerts(
                     AlertSettings(
                         lowVoltageEnabled: lowVoltageEnabled,
@@ -157,7 +157,7 @@ struct ServiceView: View {
             .tint(Color.volvoAccent)
 
             if !viewModel.alertEvents.isEmpty {
-                Text("Historia alertów")
+                Text(L10n.t("Historia alertów"))
                     .font(.subheadline.bold())
                 ForEach(viewModel.alertEvents.prefix(10)) { event in
                     Text("• \(event.message)")
@@ -172,10 +172,10 @@ struct ServiceView: View {
 
     private var sriCard: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Komenda SRI")
+            Text(L10n.t("Komenda SRI"))
                 .font(.headline)
-            field("Payload UDS dla CEM (np. 31 01 ...)", text: $sriCommand)
-            Button("Zapisz komendę SRI") {
+            field(L10n.t("Payload UDS dla CEM (np. 31 01 ...)"), text: $sriCommand)
+            Button(L10n.t("Zapisz komendę SRI")) {
                 viewModel.saveSri(sriCommand)
             }
             .buttonStyle(.bordered)

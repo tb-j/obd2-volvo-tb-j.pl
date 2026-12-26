@@ -1,88 +1,104 @@
-# Volvo P3 Webasto & Telemetry — iOS (SwiftUI)
+# Volvo P3 OBD2 & Telemetry — iOS (SwiftUI)
 
-Natywna aplikacja na iPhone (iOS 26+) do sterowania fabrycznym ogrzewaniem postojowym
-Webasto/CPM w Volvo V70 P3, monitorowania parametrów pojazdu, diagnostyki błędów oraz
-kodowania ustawień przez adapter **vLinker MC+ BLE** (interfejs STN2120).
+A native iPhone app (iOS 26+) for monitoring live vehicle parameters, reading
+diagnostic fault codes and coding module settings on the Volvo V70 P3 through a
+**vLinker MC+ BLE** adapter (STN2120 interface). It also reads the status of the
+factory parking heater (Webasto/CPM).
 
-## Wymagania
+The UI supports both Polish and English (switchable in Settings → Language).
+
+## Requirements
 
 - Xcode 26
-- Fizyczny iPhone z iOS 26 (symulator nie obsługuje BLE do OBD2)
-- Adapter **vLinker MC+ w wersji BLE** (wariant klasyczny SPP nie działa z iOS bez MFi)
+- A physical iPhone running iOS 26 (the simulator cannot do BLE to an OBD2 adapter)
+- A **vLinker MC+ BLE** adapter (the classic SPP variant does not work with iOS
+  without MFi)
 
-## Uruchomienie
+## Getting started
 
-1. Otwórz `VolvoP3.xcodeproj`.
-2. W zakładce „Signing & Capabilities" wybierz swój zespół deweloperski.
-3. Podłącz iPhone i uruchom projekt (⌘R).
+1. Open `VolvoP3.xcodeproj`.
+2. Select your development team under Signing & Capabilities.
+3. Connect the iPhone and run the project (⌘R).
 
-Przy pierwszym skanowaniu iOS zapyta o zgodę na Bluetooth.
+iOS will ask for Bluetooth permission on the first scan.
 
-## Architektura
+## Architecture
 
-- `Bluetooth/BluetoothTransport.swift` — CoreBluetooth, skanowanie, łączenie, kolejka
-  komend z promptem `>`, timeout, auto-reconnect, tryb nasłuchu ATMA.
-- `Protocol/StnProtocolDriver.swift` — init `ATZ → ATE0 → ATL0 → ATS0 → ATH1 → ATCAF1`,
-  przełączanie szyn `STP 51` (MS-CAN) i `STP 33` (HS-CAN), ramki wybudzające, odczyt ATRV.
-- `Protocol/CanFrame.swift` — parser ramek CAN/STN.
-- `Repository/VolvoP3Repository.swift` — sekwencja UDS (sesja `10 03`, `3E 00`, komenda
-  start/stop), dekodowanie `6F/71` i NRC `7F`, pętla telemetrii co 1000 ms.
-- `Repository/SettingsRepository.swift` + `WebastoCommandConfig.swift` — edytowalna
-  konfiguracja komend, harmonogram, alerty, DPF i parametry kodowania w `UserDefaults`.
-- `Repository/NotificationManager.swift` — powiadomienia lokalne (alerty, harmonogram).
-- `App/WebastoIntents.swift` — skróty Siri / Shortcuts (uruchom, zatrzymaj, napięcie).
-- `ViewModels/` — MVVM.
-- `Views/` — Panel, Live Data (Swift Charts + rejestrator CSV), Sniffer, Diagnostyka,
-  Kodowanie i Serwis.
+- `Bluetooth/BluetoothTransport.swift` — CoreBluetooth scanning, connecting, a
+  command queue with `>` prompt, timeouts, auto-reconnect and ATMA monitoring.
+- `Protocol/StnProtocolDriver.swift` — init sequence
+  `ATZ → ATE0 → ATL0 → ATS0 → ATH1 → ATCAF1`, bus switching (`STP 53` for MS-CAN,
+  `STP 33` for HS-CAN), wake-up frames and `ATRV` voltage read.
+- `Protocol/CanFrame.swift` — CAN/STN frame parser.
+- `Repository/VolvoP3Repository.swift` — telemetry polling every 1000 ms, UDS
+  reads, diagnostics, coding and DID scanners.
+- `Repository/SettingsRepository.swift` — persisted configuration in
+  `UserDefaults` (adapter config, DPF, safety, alerts, coding items, language).
+- `App/Localization.swift` — in-app Polish/English localization.
+- `App/WebastoIntents.swift` — a Siri/Shortcuts battery-voltage intent.
+- `ViewModels/` and `Views/` — MVVM and SwiftUI screens (Dashboard, Sniffer,
+  Diagnostics, Coding, Service, Settings).
 
-## Funkcje
+## Features
 
-- Webasto: start/stop z wybudzaniem magistrali i dekodowaniem NRC.
-- Telemetria: napięcie, temperatury, RPM, prędkość, paliwo, obciążenie, status pieca.
-- Diagnostyka: błędy OBD2 Mode 03/07, kasowanie Mode 04, odczyt modułów przez UDS
-  `0x19`, kasowanie UDS `0x14`, freeze frame.
-- Kodowanie: odczyt `0x22`, zapis `0x2E`, backup oryginalnej wartości i przywracanie.
-- Rejestrator jazdy z eksportem CSV.
-- DPF (diesel) — odczyt z konfigurowalnych DID.
-- Alerty napięcia / temperatury / nowych DTC.
-- Harmonogram Webasto (powiadomienia) oraz skróty Siri/Shortcuts.
+- Live telemetry: battery voltage/SOC/current, coolant/oil/intake/outside
+  temperatures, RPM, speed, fuel level and rate, engine load, MAP, MAF, throttle,
+  parking-heater status.
+- Live charts (Swift Charts) with selectable metrics.
+- Trip recorder with CSV export.
+- Diagnostics: OBD2 Mode 03/07 fault reads, Mode 04 clear, UDS `0x19` module
+  scan, UDS `0x14` clear, freeze frame.
+- Coding: read `0x22`, write `0x2E`, backup/restore of the original value.
+- DPF (diesel): configurable DIDs for soot and regeneration.
+- Alerts for low voltage, high coolant temperature and new DTCs.
+- Sniffer: raw CAN terminal, ATMA monitor, single-DID reads and DID scanners for
+  CEM (0x726), CPM (0x7E3) and ECM (0x7E0).
 
-## Ważne założenia do weryfikacji w Twoim aucie
+## Notes to verify on your car
 
-1. **UUID BLE vLinkera** są ustawione na typowe wartości `FFF0` (serwis), `FFF1` (zapis)
-   i `FFF2` (powiadomienia). Po pierwszym połączeniu sprawdź w konsoli sniffera, czy dane
-   faktycznie płyną — w razie potrzeby popraw stałe w `BluetoothTransport.swift`.
-2. **Domyślna komenda Webasto** to `2F 04 01 03 01` (start) i `2F 04 01 03 00` (stop).
-   To wzorzec do zweryfikowania snifferem dla konkretnego rocznika V70 P3 — wszystkie
-   bajty są edytowalne w zakładce „Sniffer" bez rekompilacji.
-3. DID statusu pieca (`04 01`) jest konfigurowalny i może różnić się między przedliftem
-   a poliftem.
+1. **vLinker BLE UUIDs** are set to the typical values `FFF0` (service), `FFF1`
+   (write) and `FFF2` (notify). After the first connection, check the sniffer
+   console to confirm data is flowing and adjust the constants in
+   `BluetoothTransport.swift` if needed.
+2. The **parking-heater status DID** is configurable (default `04 01`) and may
+   differ between pre-facelift and facelift cars. This build only reads the
+   status; it does not send start/stop commands.
+3. The **battery SOC DID** defaults to `40 28` (CEM `0x726` on HS-CAN). If the
+   dashboard shows `--`, use Sniffer → Scan CEM DIDs and enter the correct DID in
+   the Sniffer configuration.
+4. Several engine parameters (accelerator pedal, torque, timing advance, fuel
+   pressure/rail, EGR) are not exposed as standard OBD2 Mode 01 PIDs on this ECU.
+   Use Sniffer → Scan ECM DIDs (7E0) to discover the manufacturer DIDs, then
+   either read them manually or wire them into the empty dashboard fields.
 
-## Weryfikacja kodu
+## Code verification
 
-Warstwa logiki (CoreBluetooth, protokół STN, repository, ViewModels) została sprawdzona
-kompilatorem Swift 6.4 lokalnie. Widoki SwiftUI i pełny build wymagają Xcode 26 z iOS SDK.
+The non-UI layers (CoreBluetooth, STN protocol, repository, view models) are
+checked with Swift 6.4 locally. SwiftUI views and a full build require Xcode 26
+with the iOS SDK.
 
-## Widget / ekran blokady
+## Widget / lock screen
 
-Skróty Siri i aplikacji Skróty działają od razu (`WebastoIntents.swift`). Przycisk na
-ekranie blokady / w Centrum Sterowania wymaga osobnego targetu WidgetKit, którego nie
-da się wiarygodnie wygenerować bez Xcode. W Xcode 26:
+The Siri/Shortcuts battery-voltage intent works out of the box
+(`WebastoIntents.swift`). A lock-screen or Control Center button requires a
+separate WidgetKit target, which cannot be reliably generated without Xcode. In
+Xcode 26:
 
-1. `File → New → Target… → Widget Extension`, nazwij np. `VolvoP3Widget`.
-2. Usuń wygenerowany plik widgetu i dodaj `VolvoP3Widget/VolvoP3Widget.swift`.
-3. Intencje muszą być widoczne w rozszerzeniu — najprościej przenieść
-   `VolvoP3/App/WebastoIntents.swift` oraz jego zależności do wspólnego frameworka
-   (lub skopiować definicje intencji do targetu widgetu i otwierać aplikację przez URL).
+1. `File → New → Target… → Widget Extension`, name it e.g. `VolvoP3Widget`.
+2. Delete the generated widget file and add `VolvoP3Widget/VolvoP3Widget.swift`.
+3. The intent must be visible to the extension — the simplest path is to move
+   `VolvoP3/App/WebastoIntents.swift` and its dependencies into a shared
+   framework (or duplicate the intent definitions in the widget target and open
+   the app via URL).
 
-## Bezpieczeństwo
+## Safety
 
-Aplikacja domyślnie działa w trybie tylko do odczytu: kasowanie błędów, reset SRI i zapis
-DID są zablokowane do czasu wyłączenia blokady w zakładce Serwis. Każdy zapis i kasowanie
-wymaga potwierdzenia, bajty są walidowane jako HEX, a po zapisie DID aplikacja wykonuje
-odczyt zwrotny i porównuje wynik.
+The app defaults to read-only mode: clearing faults, SRI reset and DID writes are
+blocked until the lock is disabled in the Service tab. Every write and clear
+requires confirmation, bytes are validated as HEX, and after a DID write the app
+reads the value back and compares it.
 
-Kasowanie błędów nie naprawia przyczyny i resetuje gotowość OBD (readiness). Zapis DID
-może trwale zmienić konfigurację modułu — zawsze najpierw odczytaj i zachowaj wartość
-oryginalną. Większość zapisów wymaga SecurityAccess (`0x27`); jeśli moduł odpowie
-NRC `0x33`, trzeba znać algorytm klucza dla danego rocznika.
+Clearing faults does not fix the cause and resets OBD readiness. Writing a DID
+can permanently change a module's configuration — always read and save the
+original value first. Most writes require SecurityAccess (`0x27`); if a module
+responds with NRC `0x33`, the key algorithm for that model year must be known.

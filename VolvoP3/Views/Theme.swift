@@ -10,9 +10,9 @@ enum AppTheme: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .system: return "Systemowy"
-        case .light: return "Jasny"
-        case .dark: return "Ciemny"
+        case .system: return L10n.t("Systemowy")
+        case .light: return L10n.t("Jasny")
+        case .dark: return L10n.t("Ciemny")
         }
     }
 

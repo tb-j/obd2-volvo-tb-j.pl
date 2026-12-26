@@ -23,7 +23,7 @@ struct SnifferView: View {
                 .padding(16)
             }
             .background(Color.volvoBackground)
-            .navigationTitle("Sniffer / UDS")
+            .navigationTitle(L10n.t("Sniffer / UDS"))
             .onAppear {
                 if !loaded { loadConfig() }
             }
@@ -32,14 +32,14 @@ struct SnifferView: View {
 
     private var terminalCard: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Terminal CAN")
+            Text(L10n.t("Terminal CAN"))
                 .font(.title3.bold())
 
             HStack(spacing: 12) {
                 Button {
                     viewModel.toggleMonitor()
                 } label: {
-                    Text(viewModel.isMonitoring ? "Zatrzymaj nasłuch" : "Start ATMA (MS-CAN)")
+                    Text(viewModel.isMonitoring ? L10n.t("Zatrzymaj nasłuch") : L10n.t("Start ATMA (MS-CAN)"))
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.borderedProminent)
@@ -48,7 +48,7 @@ struct SnifferView: View {
                 Button {
                     viewModel.send(command)
                 } label: {
-                    Text("Wyślij")
+                    Text(L10n.t("Wyślij"))
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.bordered)
@@ -58,7 +58,7 @@ struct SnifferView: View {
             Button {
                 viewModel.scanCemDids()
             } label: {
-                Text(viewModel.isScanningDids ? "Skanowanie DID CEM..." : "Skanuj DID CEM (HS-CAN)")
+                Text(viewModel.isScanningDids ? L10n.t("Skanowanie DID CEM...") : L10n.t("Skanuj DID CEM (HS-CAN)"))
                     .frame(maxWidth: .infinity)
             }
             .buttonStyle(.bordered)
@@ -68,7 +68,7 @@ struct SnifferView: View {
                 let did = command.trimmingCharacters(in: .whitespacesAndNewlines)
                 viewModel.readCemDid(did)
             } label: {
-                Text("Czytaj DID CEM (HS-CAN)")
+                Text(L10n.t("Czytaj DID CEM (HS-CAN)"))
                     .frame(maxWidth: .infinity)
             }
             .buttonStyle(.bordered)
@@ -77,7 +77,7 @@ struct SnifferView: View {
             Button {
                 viewModel.scanCpmDids()
             } label: {
-                Text(viewModel.isScanningDids ? "Skanowanie DID CPM..." : "Skanuj DID CPM (7E3, HS→MS)")
+                Text(viewModel.isScanningDids ? L10n.t("Skanowanie DID CPM...") : L10n.t("Skanuj DID CPM (7E3, HS→MS)"))
                     .frame(maxWidth: .infinity)
             }
             .buttonStyle(.bordered)
@@ -87,13 +87,32 @@ struct SnifferView: View {
                 let did = command.trimmingCharacters(in: .whitespacesAndNewlines)
                 viewModel.readCpmDid(did)
             } label: {
-                Text("Czytaj DID CPM (7E3, HS→MS)")
+                Text(L10n.t("Czytaj DID CPM (7E3, HS→MS)"))
                     .frame(maxWidth: .infinity)
             }
             .buttonStyle(.bordered)
             .disabled(command.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
 
-            TextField("Komenda AT / ramka / DID (np. 5F 32)", text: $command)
+            Button {
+                viewModel.scanEcmDids()
+            } label: {
+                Text(viewModel.isScanningDids ? L10n.t("Skanowanie DID ECM...") : L10n.t("Skanuj DID ECM (7E0, HS-CAN)"))
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.bordered)
+            .disabled(viewModel.isScanningDids)
+
+            Button {
+                let did = command.trimmingCharacters(in: .whitespacesAndNewlines)
+                viewModel.readEcmDid(did)
+            } label: {
+                Text(L10n.t("Czytaj DID ECM (7E0, HS-CAN)"))
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.bordered)
+            .disabled(command.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+
+            TextField(L10n.t("Komenda AT / ramka / DID (np. 5F 32)"), text: $command)
                 .textInputAutocapitalization(.characters)
                 .autocorrectionDisabled()
                 .padding(12)
@@ -107,10 +126,10 @@ struct SnifferView: View {
     private var consoleCard: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
-                Text("Konsola")
+                Text(L10n.t("Konsola"))
                     .font(.headline)
                 Spacer()
-                Button(copiedLogs ? "Skopiowano" : "Kopiuj") {
+                Button(copiedLogs ? L10n.t("Skopiowano") : L10n.t("Kopiuj")) {
                     copyConsoleLog()
                 }
                 .buttonStyle(.bordered)
@@ -118,7 +137,7 @@ struct SnifferView: View {
                 .disabled(viewModel.console.isEmpty)
             }
             if viewModel.console.isEmpty {
-                Text("Brak zdarzeń. Włącz nasłuch lub wyślij komendę.")
+                Text(L10n.t("Brak zdarzeń. Włącz nasłuch lub wyślij komendę."))
                     .font(.subheadline)
                     .foregroundStyle(Color.volvoMuted)
             } else {
@@ -158,13 +177,13 @@ struct SnifferView: View {
 
     private var configCard: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("Konfiguracja UDS / DID")
+            Text(L10n.t("Konfiguracja UDS / DID"))
                 .font(.title3.bold())
-            field("Nagłówek CPM (ATSH)", text: $header)
-            field("DID statusu pieca", text: $statusDid)
-            field("DID SOC akumulatora (opcjonalnie)", text: $batterySocDid)
+            field(L10n.t("Nagłówek CPM (ATSH)"), text: $header)
+            field(L10n.t("DID statusu pieca"), text: $statusDid)
+            field(L10n.t("DID SOC akumulatora (opcjonalnie)"), text: $batterySocDid)
 
-            Button("Zapisz konfigurację") {
+            Button(L10n.t("Zapisz konfigurację")) {
                 viewModel.save(
                     WebastoCommandConfig(
                         header: header,

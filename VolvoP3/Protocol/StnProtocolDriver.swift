@@ -48,12 +48,12 @@ final class StnProtocolDriver {
     }
 
     func switchToMsCan() async -> Result<Void, Error> {
-        // STP 51 to surowy ISO 11898 CAN 11-bit @ 125 kbps — dobre do monitorowania
-        // (ATMA), ale NIE do zapytań UDS (22/2E/2F), bo adapter nie dodaje wtedy
-        // nagłówka ISO-TP (PCI). Zapytania diagnostyczne na MS-CAN wymagają
-        // protokołu ISO 15765 11-bit @ 125 kbps, czyli STP 53.
-        // vLinker MC+ po STP 53 potrafi zresetować ATE0/ATS0/ATH1, więc
-        // ustawienia formatowania są tu aplikowane ponownie.
+        // STP 51 is raw ISO 11898 CAN 11-bit @ 125 kbps — good for monitoring
+        // (ATMA) but NOT for UDS requests (22/2E/2F), because the adapter does
+        // not add the ISO-TP (PCI) header. Diagnostic requests on MS-CAN need
+        // ISO 15765 11-bit @ 125 kbps, i.e. STP 53.
+        // The vLinker MC+ can reset ATE0/ATS0/ATH1 after STP 53, so formatting
+        // settings are re-applied here.
         if case .failure(let error) = await transport.send(at: "STP 53") {
             return .failure(error)
         }
@@ -105,16 +105,16 @@ final class StnProtocolDriver {
         case .success(let text):
             let pattern = #"(\d+(?:[.,]\d+)?)\s*V"#
             guard let regex = try? NSRegularExpression(pattern: pattern, options: [.caseInsensitive]) else {
-                return .failure(DriverError.parse("Błąd wyrażenia napięcia"))
+                return .failure(DriverError.parse(L10n.t("Błąd wyrażenia napięcia")))
             }
             let range = NSRange(text.startIndex..<text.endIndex, in: text)
             guard let match = regex.firstMatch(in: text, range: range),
                   let captureRange = Range(match.range(at: 1), in: text) else {
-                return .failure(DriverError.parse("Nie rozpoznano napięcia"))
+                return .failure(DriverError.parse(L10n.t("Nie rozpoznano napięcia")))
             }
             let raw = text[captureRange].replacingOccurrences(of: ",", with: ".")
             guard let value = Double(raw) else {
-                return .failure(DriverError.parse("Nieprawidłowa wartość napięcia"))
+                return .failure(DriverError.parse(L10n.t("Nieprawidłowa wartość napięcia")))
             }
             return .success(value)
         case .failure(let error):

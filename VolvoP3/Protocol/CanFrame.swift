@@ -15,7 +15,7 @@ enum CanFrameParser {
         let trimmed = line.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty, trimmed != ">" else { return nil }
 
-        // Format 1: ramka rozdzielona spacjami, np. „7E8 03 41 05 67”
+        // Format 1: space-separated frame, e.g. "7E8 03 41 05 67"
         let tokens = trimmed.split(separator: " ")
         if tokens.count >= 2 {
             let header = String(tokens[0])
@@ -29,8 +29,8 @@ enum CanFrameParser {
             return CanFrame(header: header.uppercased(), bytes: bytes, raw: trimmed)
         }
 
-        // Format 2: ramka bez spacji (ATS0), np. „7E803410567”
-        // 3 znaki nagłówka + pary bajtów.
+        // Format 2: frame without spaces (ATS0), e.g. "7E803410567"
+        // 3-character header + byte pairs.
         guard trimmed.count >= 5, trimmed.count % 2 == 1 else { return nil }
         let header = String(trimmed.prefix(3))
         guard header.allSatisfy(\.isHexDigit) else { return nil }

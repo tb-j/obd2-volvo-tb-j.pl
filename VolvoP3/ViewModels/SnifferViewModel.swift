@@ -31,6 +31,10 @@ final class SnifferViewModel: ObservableObject {
         Task { await repository.readCpmDid(did) }
     }
 
+    func readEcmDid(_ did: String) {
+        Task { await repository.readEcmDid(did) }
+    }
+
     func toggleMonitor() {
         Task { await repository.toggleMonitor() }
     }
@@ -47,6 +51,14 @@ final class SnifferViewModel: ObservableObject {
         Task {
             isScanningDids = true
             await repository.scanCpmDids()
+            isScanningDids = false
+        }
+    }
+
+    func scanEcmDids() {
+        Task {
+            isScanningDids = true
+            await repository.scanEcmDids()
             isScanningDids = false
         }
     }

@@ -65,7 +65,7 @@ final class VolvoP3Repository: ObservableObject {
             return
         }
         guard transport.hasRememberedPeripheral else {
-            transport.log(.system, "Brak zapamiętanego adaptera — wybierz urządzenie z listy")
+            transport.log(.system, L10n.t("Brak zapamiętanego adaptera — wybierz urządzenie z listy"))
             transport.startScan()
             return
         }
@@ -82,7 +82,7 @@ final class VolvoP3Repository: ObservableObject {
         transport.stopScan()
 
         guard connectionState == .connected else {
-            transport.log(.system, "Timeout: nie połączono automatycznie z adapterem w ciągu 16 s")
+            transport.log(.system, L10n.t("Timeout: nie połączono automatycznie z adapterem w ciągu 16 s"))
             return
         }
 
@@ -90,14 +90,14 @@ final class VolvoP3Repository: ObservableObject {
     }
 
     func connectAndInitialize(_ peripheral: CBPeripheral) async {
-        transport.log(.system, "Rozpoczynam łączenie i inicjalizację adaptera...")
+        transport.log(.system, L10n.t("Rozpoczynam łączenie i inicjalizację adaptera..."))
         transport.connect(peripheral)
         for _ in 0..<60 {
             if connectionState == .connected { break }
             try? await Task.sleep(nanoseconds: 200_000_000)
         }
         guard connectionState == .connected else {
-            transport.log(.system, "Timeout: nie połączono z adapterem w ciągu 12 s — sprawdź dziennik powyżej")
+            transport.log(.system, L10n.t("Timeout: nie połączono z adapterem w ciągu 12 s — sprawdź dziennik powyżej"))
             transport.disconnect()
             return
         }
@@ -107,7 +107,7 @@ final class VolvoP3Repository: ObservableObject {
 
     private func initializeAndStartPolling() async {
         guard connectionState == .connected else { return }
-        transport.log(.system, "Inicjalizuję adapter (ATZ, ATE0, ATL0, ATS0, ATH1, ATCAF1)...")
+        transport.log(.system, L10n.t("Inicjalizuję adapter (ATZ, ATE0, ATL0, ATS0, ATH1, ATCAF1)..."))
         let initResult = await driver.initAdapter()
         switch initResult {
         case .success:
@@ -116,11 +116,11 @@ final class VolvoP3Repository: ObservableObject {
             }
             await refreshSupportedPids()
             guard connectionState == .connected else { return }
-            transport.log(.system, "Adapter gotowy, uruchamiam odczyt telemetrii")
+            transport.log(.system, L10n.t("Adapter gotowy, uruchamiam odczyt telemetrii"))
             startPolling()
         case .failure(let error):
-            transport.log(.system, "Inicjalizacja adaptera nie powiodła się: \(error.localizedDescription)")
-            transport.log(.system, "Adapter nie odpowiada jak urządzenie ELM/STN — rozłączam")
+            transport.log(.system, L10n.f("Inicjalizacja adaptera nie powiodła się: %@", error.localizedDescription))
+            transport.log(.system, L10n.t("Adapter nie odpowiada jak urządzenie ELM/STN — rozłączam"))
             transport.disconnect()
         }
     }
@@ -174,7 +174,7 @@ final class VolvoP3Repository: ObservableObject {
 
     func readModuleDid(_ did: String, header: String, label: String, bus: ActiveBusKind = .hsCan) async {
         guard connectionState == .connected else {
-            transport.log(.system, "Odczyt DID wymaga połączenia z adapterem")
+            transport.log(.system, L10n.t("Odczyt DID wymaga połączenia z adapterem"))
             return
         }
         commandInProgress = true
@@ -189,9 +189,9 @@ final class VolvoP3Repository: ObservableObject {
         let result = await driver.readUds(did, timeoutMs: 1200)
         switch result {
         case .success(let raw):
-            transport.log(.system, "\(label) DID \(did) -> \(raw.trimmingCharacters(in: .whitespacesAndNewlines))")
+            transport.log(.system, L10n.f("%@ DID %@ -> %@", label, did, raw.trimmingCharacters(in: .whitespacesAndNewlines)))
         case .failure(let error):
-            transport.log(.system, "\(label) DID \(did) -> \(error.localizedDescription)")
+            transport.log(.system, L10n.f("%@ DID %@ -> %@", label, did, error.localizedDescription))
         }
     }
 
@@ -203,9 +203,13 @@ final class VolvoP3Repository: ObservableObject {
         await readModuleDidAuto(did, header: "7E3", label: "CPM")
     }
 
+    func readEcmDid(_ did: String) async {
+        await readModuleDid(did, header: "7E0", label: "ECM")
+    }
+
     private func readModuleDidAuto(_ did: String, header: String, label: String) async {
         guard connectionState == .connected else {
-            transport.log(.system, "Odczyt DID wymaga połączenia z adapterem")
+            transport.log(.system, L10n.t("Odczyt DID wymaga połączenia z adapterem"))
             return
         }
         commandInProgress = true
@@ -225,12 +229,12 @@ final class VolvoP3Repository: ObservableObject {
             if case .success(let raw) = result {
                 let cleaned = raw.trimmingCharacters(in: .whitespacesAndNewlines)
                 if Self.hasModuleResponse(raw) {
-                    transport.log(.system, "\(label) DID \(cleanDid) -> \(cleaned)")
+                    transport.log(.system, L10n.f("%@ DID %@ -> %@", label, cleanDid, cleaned))
                     return
                 }
             }
         }
-        transport.log(.system, "\(label) DID \(cleanDid) -> brak odpowiedzi na HS-CAN i MS-CAN")
+        transport.log(.system, L10n.f("%@ DID %@ -> brak odpowiedzi na HS-CAN i MS-CAN", label, cleanDid))
     }
 
     private static func hasModuleResponse(_ raw: String) -> Bool {
@@ -524,12 +528,12 @@ final class VolvoP3Repository: ObservableObject {
 
         if !foundPids.isEmpty {
             supportedPids = foundPids
-            transport.log(.system, "Wykryto \(foundPids.count) obsługiwanych parametrów OBD (Mode 01)")
+            transport.log(.system, L10n.f("Wykryto %d obsługiwanych parametrów OBD (Mode 01)", foundPids.count))
             let watchedPids: Set<UInt8> = [0x5C, 0x0A, 0x23, 0x78, 0x79, 0x06, 0x07]
             let unsupported = watchedPids.subtracting(foundPids)
             if !unsupported.isEmpty {
                 let hexList = unsupported.sorted().map { String(format: "%02X", $0) }.joined(separator: ", ")
-                transport.log(.system, "ECU nie raportuje wsparcia OBD dla PID: \(hexList)")
+                transport.log(.system, L10n.f("ECU nie raportuje wsparcia OBD dla PID: %@", hexList))
             }
         }
     }
@@ -558,7 +562,7 @@ final class VolvoP3Repository: ObservableObject {
         }
         let value = frame.bytes.dropFirst(index + 3).first ?? 0
 
-        // Status Volvo CEM/CPM kodowany na górnym nibblu (0x10–0xB0).
+        // Volvo CEM/CPM status encoded in the upper nibble (0x10–0xB0).
         switch value {
         case 0x10, 0x70: return .off
         case 0x20, 0xA0, 0xB0: return .starting
@@ -568,7 +572,7 @@ final class VolvoP3Repository: ObservableObject {
         default: break
         }
 
-        // Zapis niskim nibblem (0=off, 1=start, 2=praca, 3=wygaszanie).
+        // Written in the low nibble (0=off, 1=starting, 2=running, 3=cool-down).
         switch value & 0x0F {
         case 0x00: return .off
         case 0x01: return .starting
@@ -587,7 +591,7 @@ final class VolvoP3Repository: ObservableObject {
         let data = Array(frame.bytes.dropFirst(index + 3))
         guard !data.isEmpty else { return nil }
 
-        // Niektóre CEM zwracają 1 bajt (procent), inne 2 bajty (procent * 10).
+        // Some CEMs return 1 byte (percent), others 2 bytes (percent * 10).
         if data.count >= 2 {
             let raw16 = (Int(data[0]) << 8) | Int(data[1])
             if raw16 <= 1000 {
@@ -609,11 +613,11 @@ final class VolvoP3Repository: ObservableObject {
         let data = Array(frame.bytes.dropFirst(index + 3))
         guard data.count >= 2 else { return nil }
         let raw16 = (Int(data[0]) << 8) | Int(data[1])
-        // Kodowanie CEM: prąd = raw / 16 - 512 (A)
+        // CEM encoding: current = raw / 16 - 512 (A)
         return Double(raw16) / 16.0 - 512.0
     }
 
-    // MARK: - Diagnostyka
+    // MARK: - Diagnostics
 
     func readObdDtc(pending: Bool) async {
         _ = await driver.switchToHsCan()
@@ -624,7 +628,9 @@ final class VolvoP3Repository: ObservableObject {
         case .success(let raw):
             let entries = parseObdDtc(raw, pending: pending, module: "ECM (OBD)")
             lastDtc = entries
-            lastDiagnosticMessage = entries.isEmpty ? "Brak błędów OBD" : "Odczytano \(entries.count) błędów"
+            lastDiagnosticMessage = entries.isEmpty
+                ? L10n.t("Brak błędów OBD")
+                : L10n.f("Odczytano %d błędów", entries.count)
             if !pending {
                 checkNewDtc(entries)
             }
@@ -641,7 +647,7 @@ final class VolvoP3Repository: ObservableObject {
         let result = await driver.send(at: "04", timeoutMs: 2500)
         switch result {
         case .success:
-            lastDiagnosticMessage = "Wysłano kasowanie błędów (Mode 04)"
+            lastDiagnosticMessage = L10n.t("Wysłano kasowanie błędów (Mode 04)")
         case .failure(let error):
             lastDiagnosticMessage = error.localizedDescription
         }
@@ -655,7 +661,9 @@ final class VolvoP3Repository: ObservableObject {
         case .success(let raw):
             let entries = parseUdsDtc(raw, module: module)
             lastDtc = entries
-            lastDiagnosticMessage = entries.isEmpty ? "Brak błędów w module \(module)" : "Odczytano \(entries.count) błędów"
+            lastDiagnosticMessage = entries.isEmpty
+                ? L10n.f("Brak błędów w module %@", module)
+                : L10n.f("Odczytano %d błędów", entries.count)
         case .failure(let error):
             lastDiagnosticMessage = error.localizedDescription
         }
@@ -663,7 +671,7 @@ final class VolvoP3Repository: ObservableObject {
 
     func readModuleDtcAuto(module: String, label: String) async {
         guard connectionState == .connected else {
-            lastDiagnosticMessage = "Odczyt modułu wymaga połączenia z adapterem"
+            lastDiagnosticMessage = L10n.t("Odczyt modułu wymaga połączenia z adapterem")
             return
         }
         commandInProgress = true
@@ -677,16 +685,16 @@ final class VolvoP3Repository: ObservableObject {
         case .entries(let entries):
             lastDtc = entries
             lastDiagnosticMessage = entries.isEmpty
-                ? "Brak błędów w module \(label)"
-                : "Odczytano \(entries.count) błędów w module \(label)"
+                ? L10n.f("Brak błędów w module %@", label)
+                : L10n.f("Odczytano %d błędów w module %@", entries.count, label)
         case .noResponse:
-            lastDiagnosticMessage = "Moduł \(label) nie odpowiada na HS-CAN ani MS-CAN"
+            lastDiagnosticMessage = L10n.f("Moduł %@ nie odpowiada na HS-CAN ani MS-CAN", label)
         }
     }
 
     func runFullDiagnostics() async {
         guard connectionState == .connected else {
-            lastDiagnosticMessage = "Pełna diagnostyka wymaga połączenia z adapterem"
+            lastDiagnosticMessage = L10n.t("Pełna diagnostyka wymaga połączenia z adapterem")
             return
         }
         commandInProgress = true
@@ -708,12 +716,12 @@ final class VolvoP3Repository: ObservableObject {
             case .success(let raw):
                 let entries = parseObdDtc(raw, pending: pending, module: "ECM (OBD)")
                 collected.append(contentsOf: entries)
-                transport.log(.system, "Pełna diagnostyka: OBD \(pending ? "pending" : "bieżące") -> \(entries.count) błędów")
+                transport.log(.system, L10n.f("Pełna diagnostyka: OBD %@ -> %d błędów", pending ? "pending" : L10n.t("bieżące"), entries.count))
                 if !pending {
                     checkNewDtc(entries)
                 }
             case .failure(let error):
-                transport.log(.system, "Pełna diagnostyka: OBD \(pending ? "pending" : "bieżące") -> \(error.localizedDescription)")
+                transport.log(.system, L10n.f("Pełna diagnostyka: OBD %@ -> %@", pending ? "pending" : L10n.t("bieżące"), error.localizedDescription))
             }
         }
 
@@ -721,17 +729,17 @@ final class VolvoP3Repository: ObservableObject {
             switch await readModuleDtcResult(module: module.header, label: module.name) {
             case .entries(let entries):
                 collected.append(contentsOf: entries)
-                transport.log(.system, "Pełna diagnostyka: \(module.name) -> \(entries.count) błędów")
+                transport.log(.system, L10n.f("Pełna diagnostyka: %@ -> %d błędów", module.name, entries.count))
             case .noResponse:
-                transport.log(.system, "Pełna diagnostyka: \(module.name) -> brak odpowiedzi")
+                transport.log(.system, L10n.f("Pełna diagnostyka: %@ -> brak odpowiedzi", module.name))
             }
         }
 
         let unique = dedupeAcrossModules(collected)
         lastDtc = unique
         lastDiagnosticMessage = unique.isEmpty
-            ? "Pełna diagnostyka ukończona — brak błędów"
-            : "Pełna diagnostyka ukończona — \(unique.count) błędów"
+            ? L10n.t("Pełna diagnostyka ukończona — brak błędów")
+            : L10n.f("Pełna diagnostyka ukończona — %d błędów", unique.count)
     }
 
     private func readModuleDtcResult(module: String, label: String) async -> ModuleDtcReadResult {
@@ -755,7 +763,7 @@ final class VolvoP3Repository: ObservableObject {
         let result = await driver.sendUds("14 FF FF FF", timeoutMs: 2500)
         switch result {
         case .success:
-            lastDiagnosticMessage = "Wysłano kasowanie błędów w module \(module)"
+            lastDiagnosticMessage = L10n.f("Wysłano kasowanie błędów w module %@", module)
         case .failure(let error):
             lastDiagnosticMessage = error.localizedDescription
         }
@@ -765,7 +773,7 @@ final class VolvoP3Repository: ObservableObject {
         _ = await driver.switchToHsCan()
         activeBus = .hsCan
         _ = await driver.setHeader("7DF")
-        return (try? await driver.send(at: "02 02", timeoutMs: 2500).get()) ?? "Brak danych freeze frame"
+        return (try? await driver.send(at: "02 02", timeoutMs: 2500).get()) ?? L10n.t("Brak danych freeze frame")
     }
 
     func scanModuleDids(
@@ -777,7 +785,7 @@ final class VolvoP3Repository: ObservableObject {
         timeoutMs: UInt64 = 350
     ) async -> Int {
         guard connectionState == .connected else {
-            transport.log(.system, "Skan DID wymaga połączenia z adapterem")
+            transport.log(.system, L10n.t("Skan DID wymaga połączenia z adapterem"))
             return 0
         }
         commandInProgress = true
@@ -786,26 +794,27 @@ final class VolvoP3Repository: ObservableObject {
         if transport.isMonitoring {
             transport.stopMonitor()
         }
-        transport.log(.system, "Szybki test DID \(label): \(quickDids.joined(separator: ", "))")
+        transport.log(.system, L10n.f("Szybki test DID %@: %@", label, quickDids.joined(separator: ", ")))
         await withBus(bus)
         _ = await driver.setHeader(header)
 
         for did in quickDids {
             let result = await driver.readUds(did, timeoutMs: 600)
             if case .success(let raw) = result {
-                transport.log(.system, "DID \(did) -> \(raw.trimmingCharacters(in: .whitespacesAndNewlines))")
+                transport.log(.system, L10n.f("DID %@ -> %@", did, raw.trimmingCharacters(in: .whitespacesAndNewlines)))
             } else if case .failure = result {
-                transport.log(.system, "DID \(did) -> brak odpowiedzi")
+                transport.log(.system, L10n.f("DID %@ -> brak odpowiedzi", did))
             }
         }
 
-        transport.log(.system, "Skanuję DID \(label) (0x\(header)) po \(bus == .hsCan ? "HS-CAN" : "MS-CAN")...")
+        let busName = bus == .hsCan ? L10n.t("HS-CAN") : L10n.t("MS-CAN")
+        transport.log(.system, L10n.f("Skanuję DID %@ (0x%@) po %@", label, header, busName))
         var found = 0
         for range in ranges {
             for high in range {
                 for low in 0x00...0xFF {
                     guard connectionState == .connected else {
-                        transport.log(.system, "Skan DID przerwany — rozłączono adapter")
+                        transport.log(.system, L10n.t("Skan DID przerwany — rozłączono adapter"))
                         return found
                     }
                     let did = String(format: "%02X %02X", high, low)
@@ -813,12 +822,12 @@ final class VolvoP3Repository: ObservableObject {
                     if case .success(let raw) = result,
                        CanFrameParser.parseAll(raw).contains(where: { $0.bytes.contains(0x62) }) {
                         found += 1
-                        transport.log(.system, "DID \(did) -> \(raw.trimmingCharacters(in: .whitespacesAndNewlines))")
+                        transport.log(.system, L10n.f("DID %@ -> %@", did, raw.trimmingCharacters(in: .whitespacesAndNewlines)))
                     }
                 }
             }
         }
-        transport.log(.system, "Skan DID \(label) zakończony, znaleziono \(found) odpowiedzi")
+        transport.log(.system, L10n.f("Skan DID %@ zakończony, znaleziono %d odpowiedzi", label, found))
         return found
     }
 
@@ -839,7 +848,7 @@ final class VolvoP3Repository: ObservableObject {
             ranges: [0x04...0x04, 0x40...0x41, 0x5F...0x5F, 0xF0...0xF2]
         )
         if found == 0 {
-            transport.log(.system, "CPM nie odpowiada na HS-CAN, próbuję MS-CAN (STP 53)...")
+            transport.log(.system, L10n.t("CPM nie odpowiada na HS-CAN, próbuję MS-CAN (STP 53)..."))
             _ = await scanModuleDids(
                 header: "7E3",
                 label: "CPM (MS-CAN)",
@@ -850,12 +859,22 @@ final class VolvoP3Repository: ObservableObject {
         }
     }
 
+    func scanEcmDids() async {
+        _ = await scanModuleDids(
+            header: "7E0",
+            label: "ECM",
+            quickDids: ["F1 8C", "F1 87", "F1 90", "F1 AF"],
+            ranges: [0xD0...0xD2, 0xF0...0xF2],
+            timeoutMs: 250
+        )
+    }
+
     // MARK: - DPF
 
     func readDpf() async {
         let config = settings.dpfConfig
         guard !config.sootDid.isEmpty || !config.regenDid.isEmpty else {
-            dpf = DpfData(sootRaw: "Skonfiguruj DID DPF", updated: Date())
+            dpf = DpfData(sootRaw: L10n.t("Skonfiguruj DID DPF"), updated: Date())
             return
         }
 
@@ -889,7 +908,7 @@ final class VolvoP3Repository: ObservableObject {
         )
     }
 
-    // MARK: - Rejestrator
+    // MARK: - Trip recorder
 
     func startTrip() {
         tripBuffer.removeAll()
@@ -921,7 +940,7 @@ final class VolvoP3Repository: ObservableObject {
         return csv
     }
 
-    // MARK: - Kodowanie
+    // MARK: - Coding
 
     func readCoding(_ item: CodingItem) async -> String? {
         await withBus(item.bus)
@@ -939,7 +958,7 @@ final class VolvoP3Repository: ObservableObject {
         }
         if settings.safetySettings.validateHex {
             guard isValidHex(item.did), isValidHex(item.valueHex) else {
-                return .failure(DriverError.parse("Nieprawidłowy zapis — DID lub wartość nie są bajtami HEX"))
+                return .failure(DriverError.parse(L10n.t("Nieprawidłowy zapis — DID lub wartość nie są bajtami HEX")))
             }
             if let original = item.originalHex,
                let originalBytes = hexBytes(original),
@@ -947,7 +966,7 @@ final class VolvoP3Repository: ObservableObject {
                originalBytes.count != newBytes.count {
                 return .failure(
                     DriverError.parse(
-                        "Nowa wartość ma \(newBytes.count) bajtów, a oryginał \(originalBytes.count). Odmowa zapisu."
+                        L10n.f("Nowa wartość ma %d bajtów, a oryginał %d. Odmowa zapisu.", newBytes.count, originalBytes.count)
                     )
                 )
             }
@@ -972,9 +991,9 @@ final class VolvoP3Repository: ObservableObject {
         var response = raw
         if let readBack = await readCoding(item) {
             if readBack.uppercased() != item.valueHex.uppercased() {
-                response += " — UWAGA: odczyt zwrotny \(readBack) różni się od zapisanej wartości"
+                response += L10n.f(" — UWAGA: odczyt zwrotny %@ różni się od zapisanej wartości", readBack)
             } else {
-                response += " — zweryfikowano odczytem zwrotnym"
+                response += L10n.t(" — zweryfikowano odczytem zwrotnym")
             }
         }
         return .success(response)
@@ -985,23 +1004,23 @@ final class VolvoP3Repository: ObservableObject {
             return .failure(DriverError.parse(readOnlyMessage))
         }
         guard let original = item.originalHex else {
-            return .failure(DriverError.parse("Brak kopii oryginalnej wartości"))
+            return .failure(DriverError.parse(L10n.t("Brak kopii oryginalnej wartości")))
         }
         if settings.safetySettings.validateHex, !isValidHex(original) {
-            return .failure(DriverError.parse("Kopia oryginalnej wartości jest nieprawidłowa"))
+            return .failure(DriverError.parse(L10n.t("Kopia oryginalnej wartości jest nieprawidłowa")))
         }
         var backup = item
         backup.valueHex = original
         return await writeCoding(backup)
     }
 
-    // MARK: - Serwis
+    // MARK: - Service
 
     func resetServiceInterval() async {
         guard writeAllowed(message: &lastDiagnosticMessage) else { return }
         let command = settings.sriCommand.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !command.isEmpty else {
-            lastDiagnosticMessage = "Skonfiguruj komendę SRI w ustawieniach"
+            lastDiagnosticMessage = L10n.t("Skonfiguruj komendę SRI w ustawieniach")
             return
         }
         _ = await driver.switchToHsCan()
@@ -1010,13 +1029,13 @@ final class VolvoP3Repository: ObservableObject {
         let result = await driver.sendUds(command, timeoutMs: 2500)
         switch result {
         case .success:
-            lastDiagnosticMessage = "Wysłano reset interwału serwisowego"
+            lastDiagnosticMessage = L10n.t("Wysłano reset interwału serwisowego")
         case .failure(let error):
             lastDiagnosticMessage = error.localizedDescription
         }
     }
 
-    // MARK: - Alerty
+    // MARK: - Alerts
 
     private func evaluateAlerts(_ telemetry: TelemetryData) {
         let settings = settings.alertSettings
@@ -1026,7 +1045,7 @@ final class VolvoP3Repository: ObservableObject {
            voltage < settings.lowVoltageThreshold,
            Date().timeIntervalSince(lastLowVoltageAlert) > 300 {
             lastLowVoltageAlert = Date()
-            let message = String(format: "Niskie napięcie akumulatora: %.1f V", voltage)
+            let message = L10n.f("Niskie napięcie akumulatora: %.1f V", voltage)
             alertEvents.insert(AlertEvent(kind: .lowVoltage, message: message), at: 0)
             NotificationManager.post(title: "Volvo P3", body: message)
         }
@@ -1036,7 +1055,7 @@ final class VolvoP3Repository: ObservableObject {
            coolant > settings.highCoolantThreshold,
            Date().timeIntervalSince(lastHighCoolantAlert) > 300 {
             lastHighCoolantAlert = Date()
-            let message = String(format: "Wysoka temperatura płynu: %.0f °C", coolant)
+            let message = L10n.f("Wysoka temperatura płynu: %.0f °C", coolant)
             alertEvents.insert(AlertEvent(kind: .highCoolant, message: message), at: 0)
             NotificationManager.post(title: "Volvo P3", body: message)
         }
@@ -1048,15 +1067,15 @@ final class VolvoP3Repository: ObservableObject {
         guard settings.alertSettings.newDtcEnabled else { return }
         for entry in entries where !knownDtcCodes.contains(entry.code) {
             alertEvents.insert(
-                AlertEvent(kind: .newDtc, message: "Nowy błąd \(entry.code): \(entry.description)"),
+                AlertEvent(kind: .newDtc, message: L10n.f("Nowy błąd %@: %@", entry.code, entry.description)),
                 at: 0
             )
-            NotificationManager.post(title: "Volvo P3", body: "Nowy błąd \(entry.code)")
+            NotificationManager.post(title: "Volvo P3", body: L10n.f("Nowy błąd %@", entry.code))
         }
         knownDtcCodes.formUnion(entries.map(\.code))
     }
 
-    // MARK: - Parsery
+    // MARK: - Parsers
 
     private func parseObdDtc(_ raw: String, pending: Bool, module: String) -> [DtcEntry] {
         let service: UInt8 = pending ? 0x47 : 0x43
@@ -1071,7 +1090,7 @@ final class VolvoP3Repository: ObservableObject {
                         code: code,
                         description: describeDtc(code),
                         module: module,
-                        status: pending ? "pending" : "potwierdzony",
+                        status: pending ? "pending" : L10n.t("potwierdzony"),
                         pending: pending
                     )
                 )
@@ -1126,25 +1145,25 @@ final class VolvoP3Repository: ObservableObject {
     }
 
     private func dtcStatusDescription(_ status: UInt8) -> String {
-        if status & 0x08 != 0 { return "potwierdzony" }
-        if status & 0x02 != 0 { return "oczekujący" }
+        if status & 0x08 != 0 { return L10n.t("potwierdzony") }
+        if status & 0x02 != 0 { return L10n.t("oczekujący") }
         return String(format: "0x%02X", status)
     }
 
     private func describeDtc(_ code: String) -> String {
         let common: [String: String] = [
-            "P0234": "Nadmierne doładowanie turbosprężarki",
-            "P0299": "Zbyt niskie ciśnienie doładowania",
-            "P0401": "Niewystarczający przepływ EGR",
-            "P0420": "Skuteczność katalizatora poniżej progu",
-            "P0087": "Zbyt niskie ciśnienie paliwa",
-            "P0128": "Termostat — temperatura poniżej progu",
-            "P0115": "Obwód czujnika temperatury płynu",
-            "P0335": "Obwód czujnika położenia wału",
-            "P2458": "Czas trwania regeneracji DPF"
+            "P0234": L10n.t("Nadmierne doładowanie turbosprężarki"),
+            "P0299": L10n.t("Zbyt niskie ciśnienie doładowania"),
+            "P0401": L10n.t("Niewystarczający przepływ EGR"),
+            "P0420": L10n.t("Skuteczność katalizatora poniżej progu"),
+            "P0087": L10n.t("Zbyt niskie ciśnienie paliwa"),
+            "P0128": L10n.t("Termostat — temperatura poniżej progu"),
+            "P0115": L10n.t("Obwód czujnika temperatury płynu"),
+            "P0335": L10n.t("Obwód czujnika położenia wału"),
+            "P2458": L10n.t("Czas trwania regeneracji DPF")
         ]
         if let known = common[code] { return known }
-        return "Kod diagnostyczny \(code)"
+        return L10n.f("Kod diagnostyczny %@", code)
     }
 
     private func extractDidValue(_ raw: String) -> String? {
@@ -1178,10 +1197,10 @@ final class VolvoP3Repository: ObservableObject {
         }
     }
 
-    // MARK: - Bezpieczeństwo zapisu
+    // MARK: - Write safety
 
     private var readOnlyMessage: String {
-        "Zapis zablokowany. Wyłącz tryb tylko do odczytu w zakładce Serwis."
+        L10n.t("Zapis zablokowany. Wyłącz tryb tylko do odczytu w zakładce Serwis.")
     }
 
     private func writeAllowed(message: inout String) -> Bool {
@@ -1246,7 +1265,7 @@ final class VolvoP3Repository: ObservableObject {
         case 0x11: return "serviceNotSupported"
         case 0x12: return "subFunctionNotSupported"
         case 0x13: return "incorrectMessageLengthOrInvalidFormat"
-        case 0x22: return "conditionsNotCorrect (np. za mało paliwa / niskie napięcie)"
+        case 0x22: return L10n.t("conditionsNotCorrect (np. za mało paliwa / niskie napięcie)")
         case 0x24: return "requestSequenceError"
         case 0x31: return "requestOutOfRange"
         case 0x33: return "securityAccessDenied"

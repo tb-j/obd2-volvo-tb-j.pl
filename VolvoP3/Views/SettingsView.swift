@@ -25,17 +25,24 @@ struct SettingsView: View {
                 .padding(16)
             }
             .background(Color.volvoBackground)
-            .navigationTitle("Ustawienia")
+            .navigationTitle(L10n.t("Ustawienia"))
         }
     }
 
     private var appearanceCard: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("Wygląd")
+            Text(L10n.t("Wygląd"))
                 .font(.headline)
-            Picker("Motyw", selection: themeBinding) {
+            Picker(L10n.t("Motyw"), selection: themeBinding) {
                 ForEach(AppTheme.allCases) { theme in
                     Text(theme.title).tag(theme)
+                }
+            }
+            .pickerStyle(.segmented)
+
+            Picker(L10n.t("Język"), selection: languageBinding) {
+                ForEach(AppLanguage.allCases) { language in
+                    Text(language.displayName).tag(language)
                 }
             }
             .pickerStyle(.segmented)
@@ -51,6 +58,13 @@ struct SettingsView: View {
         )
     }
 
+    private var languageBinding: Binding<AppLanguage> {
+        Binding(
+            get: { settings.language },
+            set: { settings.language = $0 }
+        )
+    }
+
     private var devicesCard: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
@@ -61,40 +75,40 @@ struct SettingsView: View {
                     .font(.headline)
             }
 
-            Text("Wykryte urządzenia")
+            Text(L10n.t("Wykryte urządzenia"))
                 .font(.headline)
 
             if !transport.isBluetoothAvailable {
-                Text("Włącz Bluetooth, aby skanować.")
+                Text(L10n.t("Włącz Bluetooth, aby skanować."))
                     .font(.subheadline)
                     .foregroundStyle(Color.volvoError)
             }
 
             HStack {
-                Button("Skanuj") { transport.startScan() }
+                Button(L10n.t("Skanuj")) { transport.startScan() }
                     .buttonStyle(.borderedProminent)
                     .tint(Color.volvoAccent)
-                Button("Wyczyść") { transport.clearScanHistory() }
+                Button(L10n.t("Wyczyść")) { transport.clearScanHistory() }
                     .buttonStyle(.bordered)
                     .disabled(transport.discoveredPeripherals.isEmpty)
             }
 
             if transport.discoveredPeripherals.isEmpty {
-                Text("Nie znaleziono urządzeń — naciśnij „Skanuj”.")
+                Text(L10n.t("Nie znaleziono urządzeń — naciśnij „Skanuj”."))
                     .font(.subheadline)
                     .foregroundStyle(Color.volvoMuted)
             } else {
                 ForEach(transport.discoveredPeripherals, id: \.identifier) { peripheral in
                     HStack {
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(peripheral.name ?? "Urządzenie bez nazwy")
+                            Text(peripheral.name ?? L10n.t("Urządzenie bez nazwy"))
                                 .font(.subheadline)
                             Text(peripheral.identifier.uuidString)
                                 .font(.caption)
                                 .foregroundStyle(Color.volvoMuted)
                         }
                         Spacer()
-                        Button("Połącz") {
+                        Button(L10n.t("Połącz")) {
                             connect(peripheral)
                         }
                         .buttonStyle(.bordered)
@@ -112,10 +126,10 @@ struct SettingsView: View {
     private var connectionLogCard: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
-                Text("Dziennik połączenia")
+                Text(L10n.t("Dziennik połączenia"))
                     .font(.headline)
                 Spacer()
-                Button(copiedLogs ? "Skopiowano" : "Kopiuj logi") {
+                Button(copiedLogs ? L10n.t("Skopiowano") : L10n.t("Kopiuj logi")) {
                     copyConsoleLog()
                 }
                 .buttonStyle(.bordered)
@@ -124,7 +138,7 @@ struct SettingsView: View {
             }
 
             if recentSystemEntries.isEmpty {
-                Text("Brak zdarzeń — uruchom skanowanie lub połącz się z adapterem.")
+                Text(L10n.t("Brak zdarzeń — uruchom skanowanie lub połącz się z adapterem."))
                     .font(.subheadline)
                     .foregroundStyle(Color.volvoMuted)
             } else {
@@ -146,9 +160,11 @@ struct SettingsView: View {
 
     private var stateLabel: String {
         switch repository.connectionState {
-        case .disconnected: return "Rozłączony"
-        case .connecting: return "Łączenie..."
-        case .connected: return "Połączono z \(transport.connectedPeripheralName ?? "urządzeniem BLE")"
+        case .disconnected: return L10n.t("Rozłączony")
+        case .connecting: return L10n.t("Łączenie...")
+        case .connected:
+            let name = transport.connectedPeripheralName ?? L10n.t("urządzeniem BLE")
+            return L10n.f("Połączono z %@", name)
         }
     }
 

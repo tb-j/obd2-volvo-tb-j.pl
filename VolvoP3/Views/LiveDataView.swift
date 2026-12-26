@@ -16,44 +16,44 @@ struct LiveDataView: View {
                 .padding(16)
             }
             .background(Color.volvoBackground)
-            .navigationTitle("Live Data")
+            .navigationTitle(L10n.t("Live Data"))
             .onAppear { viewModel.ensurePolling() }
         }
     }
 
     private var parametersCard: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Parametry na żywo")
+            Text(L10n.t("Parametry na żywo"))
                 .font(.title3.bold())
-            paramRow("Napięcie akumulatora", batteryVoltageValue)
-            paramRow("SOC akumulatora", percentValue(viewModel.telemetry.batterySocPct))
-            paramRow("Prąd akumulatora", ampsValue(viewModel.telemetry.batteryCurrentA))
-            paramRow("Temperatura płynu", celsiusValue(viewModel.telemetry.coolantTempC))
-            paramRow("Temperatura oleju", celsiusValue(viewModel.telemetry.oilTempC))
-            paramRow("Temperatura dolotowa", celsiusValue(viewModel.telemetry.intakeTempC))
-            paramRow("Temperatura zewnętrzna", celsiusValue(viewModel.telemetry.outsideTempC))
-            paramRow("Obroty silnika", rpmValue)
-            paramRow("Obciążenie silnika", percentValue(viewModel.telemetry.engineLoadPct))
-            paramRow("Ciśnienie w kolektorze", kpaValue(viewModel.telemetry.mapKpa))
-            paramRow("Przepływ powietrza (MAF)", gpsValue(viewModel.telemetry.mafGs))
-            paramRow("Przepustnica", percentValue(viewModel.telemetry.throttlePct))
-            paramRow("Pedal gazu", percentValue(viewModel.telemetry.acceleratorPedalPct))
-            paramRow("Moment obrotowy", percentValue(viewModel.telemetry.torquePct))
-            paramRow("Ciśnienie atmosferyczne", kpaValue(viewModel.telemetry.baroKpa))
-            paramRow("Ciśnienie paliwa", kpaValue(viewModel.telemetry.fuelPressureKpa))
-            paramRow("Ciśnienie paliwa (rail)", kpaValue(viewModel.telemetry.fuelRailPressureKpa))
-            paramRow("EGR", percentValue(viewModel.telemetry.egrPct))
-            paramRow("Temperatura spalin 1", celsiusValue(viewModel.telemetry.egt1C))
-            paramRow("Temperatura spalin 2", celsiusValue(viewModel.telemetry.egt2C))
-            paramRow("Zużycie paliwa", lphValue(viewModel.telemetry.engineFuelRateLph))
-            paramRow("Kąt wyprzedzenia", degreesValue(viewModel.telemetry.timingAdvanceDeg))
-            paramRow("Napięcie sterownika", voltageValue(viewModel.telemetry.controlModuleVoltage))
-            paramRow("Czas pracy silnika", runtimeValue)
-            paramRow("Dystans z MIL", distanceValue)
-            paramRow("Korekta paliwa (krótka)", percentValue(viewModel.telemetry.shortFuelTrimPct))
-            paramRow("Korekta paliwa (długa)", percentValue(viewModel.telemetry.longFuelTrimPct))
-            paramRow("Poziom paliwa", percentValue(viewModel.telemetry.fuelLevelPct))
-            paramRow("Status pieca", webastoStatusLabel)
+            paramRow(L10n.t("Napięcie akumulatora"), batteryVoltageValue)
+            paramRow(L10n.t("SOC akumulatora"), percentValue(viewModel.telemetry.batterySocPct))
+            paramRow(L10n.t("Prąd akumulatora"), ampsValue(viewModel.telemetry.batteryCurrentA))
+            paramRow(L10n.t("Temperatura płynu"), celsiusValue(viewModel.telemetry.coolantTempC))
+            paramRow(L10n.t("Temperatura oleju"), celsiusValue(viewModel.telemetry.oilTempC))
+            paramRow(L10n.t("Temperatura dolotowa"), celsiusValue(viewModel.telemetry.intakeTempC))
+            paramRow(L10n.t("Temperatura zewnętrzna"), celsiusValue(viewModel.telemetry.outsideTempC))
+            paramRow(L10n.t("Obroty silnika"), rpmValue)
+            paramRow(L10n.t("Obciążenie silnika"), percentValue(viewModel.telemetry.engineLoadPct))
+            paramRow(L10n.t("Ciśnienie w kolektorze"), kpaValue(viewModel.telemetry.mapKpa))
+            paramRow(L10n.t("Przepływ powietrza (MAF)"), gpsValue(viewModel.telemetry.mafGs))
+            paramRow(L10n.t("Przepustnica"), percentValue(viewModel.telemetry.throttlePct))
+            paramRow(L10n.t("Pedal gazu"), percentValue(viewModel.telemetry.acceleratorPedalPct))
+            paramRow(L10n.t("Moment obrotowy"), percentValue(viewModel.telemetry.torquePct))
+            paramRow(L10n.t("Ciśnienie atmosferyczne"), kpaValue(viewModel.telemetry.baroKpa))
+            paramRow(L10n.t("Ciśnienie paliwa"), kpaValue(viewModel.telemetry.fuelPressureKpa))
+            paramRow(L10n.t("Ciśnienie paliwa (rail)"), kpaValue(viewModel.telemetry.fuelRailPressureKpa))
+            paramRow(L10n.t("EGR"), percentValue(viewModel.telemetry.egrPct))
+            paramRow(L10n.t("Temperatura spalin 1"), celsiusValue(viewModel.telemetry.egt1C))
+            paramRow(L10n.t("Temperatura spalin 2"), celsiusValue(viewModel.telemetry.egt2C))
+            paramRow(L10n.t("Zużycie paliwa"), lphValue(viewModel.telemetry.engineFuelRateLph))
+            paramRow(L10n.t("Kąt wyprzedzenia"), degreesValue(viewModel.telemetry.timingAdvanceDeg))
+            paramRow(L10n.t("Napięcie sterownika"), voltageValue(viewModel.telemetry.controlModuleVoltage))
+            paramRow(L10n.t("Czas pracy silnika"), runtimeValue)
+            paramRow(L10n.t("Dystans z MIL"), distanceValue)
+            paramRow(L10n.t("Korekta paliwa (krótka)"), percentValue(viewModel.telemetry.shortFuelTrimPct))
+            paramRow(L10n.t("Korekta paliwa (długa)"), percentValue(viewModel.telemetry.longFuelTrimPct))
+            paramRow(L10n.t("Poziom paliwa"), percentValue(viewModel.telemetry.fuelLevelPct))
+            paramRow(L10n.t("Status pieca"), webastoStatusLabel)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .cardStyle()
@@ -61,7 +61,7 @@ struct LiveDataView: View {
 
     private var recorderCard: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Rejestrator jazdy")
+            Text(L10n.t("Rejestrator jazdy"))
                 .font(.headline)
             HStack(spacing: 12) {
                 if viewModel.isRecording {
@@ -94,14 +94,14 @@ struct LiveDataView: View {
 
                     if viewModel.hasTripData {
                         ShareLink(item: viewModel.tripCsv()) {
-                            Label("Eksport CSV", systemImage: "square.and.arrow.up")
+                            Label(L10n.t("Eksport CSV"), systemImage: "square.and.arrow.up")
                         }
                         .buttonStyle(.bordered)
                         .tint(Color.volvoAccent)
                     }
                 }
             }
-            Text("Zapisuje napięcie, temperaturę płynu, obroty i prędkość co 1 s.")
+            Text(L10n.t("Zapisuje napięcie, temperaturę płynu, obroty i prędkość co 1 s."))
                 .font(.caption)
                 .foregroundStyle(Color.volvoMuted)
         }
@@ -180,12 +180,12 @@ struct LiveDataView: View {
 
     private var webastoStatusLabel: String {
         switch viewModel.telemetry.webastoStatus {
-        case .unknown: return "nieznany"
-        case .off: return "wyłączony"
-        case .starting: return "rozruch"
-        case .running: return "praca pełna"
-        case .coolingDown: return "wychładzanie"
-        case .error: return "błąd"
+        case .unknown: return L10n.t("nieznany")
+        case .off: return L10n.t("wyłączony")
+        case .starting: return L10n.t("rozruch")
+        case .running: return L10n.t("praca pełna")
+        case .coolingDown: return L10n.t("wychładzanie")
+        case .error: return L10n.t("błąd")
         }
     }
 
@@ -199,13 +199,13 @@ struct LiveChartsCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Text("Wykresy na żywo")
+                Text(L10n.t("Wykresy na żywo"))
                     .font(.title3.bold())
                 Spacer()
                 Button {
                     isMetricPickerPresented = true
                 } label: {
-                    Label("Wybierz", systemImage: "line.3.horizontal.decrease.circle")
+                    Label(L10n.t("Wybierz"), systemImage: "line.3.horizontal.decrease.circle")
                 }
                 .buttonStyle(.bordered)
                 .tint(Color.volvoAccent)
@@ -215,7 +215,7 @@ struct LiveChartsCard: View {
                 .foregroundStyle(Color.volvoMuted)
 
             if orderedSelectedMetrics.isEmpty {
-                Text("Zaznacz przynajmniej jeden parametr, aby zobaczyć wykresy.")
+                Text(L10n.t("Zaznacz przynajmniej jeden parametr, aby zobaczyć wykresy."))
                     .font(.subheadline)
                     .foregroundStyle(Color.volvoMuted)
                     .frame(maxWidth: .infinity, minHeight: 160)
@@ -272,7 +272,7 @@ struct LiveChartsCard: View {
             }
 
             if samples.isEmpty {
-                Text("Czekam na dane...")
+                Text(L10n.t("Czekam na dane..."))
                     .font(.caption2)
                     .foregroundStyle(Color.volvoMuted)
                     .frame(maxWidth: .infinity, minHeight: 120)
@@ -280,8 +280,8 @@ struct LiveChartsCard: View {
                 Chart {
                     ForEach(Array(samples.enumerated()), id: \.offset) { index, value in
                         AreaMark(
-                            x: .value("Czas", index),
-                            y: .value("Wartość", value)
+                            x: .value(L10n.t("Czas"), index),
+                            y: .value(L10n.t("Wartość"), value)
                         )
                         .foregroundStyle(
                             LinearGradient(
@@ -294,8 +294,8 @@ struct LiveChartsCard: View {
                             )
                         )
                         LineMark(
-                            x: .value("Czas", index),
-                            y: .value("Wartość", value)
+                            x: .value(L10n.t("Czas"), index),
+                            y: .value(L10n.t("Wartość"), value)
                         )
                         .foregroundStyle(Color.volvoAccent)
                         .lineStyle(StrokeStyle(lineWidth: 1.5))
@@ -312,17 +312,17 @@ struct LiveChartsCard: View {
 
     private var connectionLabel: String {
         switch viewModel.connectionState {
-        case .disconnected: return "rozłączony"
-        case .connecting: return "łączenie"
-        case .connected: return "połączono"
+        case .disconnected: return L10n.t("rozłączony")
+        case .connecting: return L10n.t("łączenie")
+        case .connected: return L10n.t("połączono")
         }
     }
 
     private var busLabel: String {
         switch viewModel.activeBus {
-        case .none: return "brak szyny"
-        case .msCan: return "MS-CAN"
-        case .hsCan: return "HS-CAN"
+        case .none: return L10n.t("brak szyny")
+        case .msCan: return L10n.t("MS-CAN")
+        case .hsCan: return L10n.t("HS-CAN")
         }
     }
 
@@ -357,14 +357,14 @@ struct LiveChartsCard: View {
                             }
                         }
                     } header: {
-                        Text("Zaznacz parametry, które mają być widoczne jednocześnie")
+                        Text(L10n.t("Zaznacz parametry, które mają być widoczne jednocześnie"))
                     }
                 }
-                .navigationTitle("Wybór wykresów")
+                .navigationTitle(L10n.t("Wybór wykresów"))
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .confirmationAction) {
-                        Button("Gotowe") { dismiss() }
+                        Button(L10n.t("Gotowe")) { dismiss() }
                     }
                 }
             }
